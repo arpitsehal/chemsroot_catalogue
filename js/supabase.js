@@ -29,6 +29,39 @@ async function getClient() {
   return clientPromise;
 }
 
+const PRODUCT_IMAGES_BUCKET = "product-images";
+
+// Uploads a client-resized data URL (from the admin form) to Supabase
+// Storage instead of letting it land in the `products` table, where a
+// base64 blob per row used to balloon a plain `select *` into tens of
+// megabytes. Returns the public URL, or null if the upload failed (callers
+// fall back to keeping the data URL locally rather than losing the edit).
+export async function uploadProductImageToStorage(productId, kind, dataUrl) {
+  const client = await getClient();
+  if (!client) return null;
+  const match = /^data:([^;]+);base64,(.*)$/.exec(dataUrl || "");
+  if (!match) return null;
+  try {
+    const mime = match[1];
+    const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    const path = `products/${encodeURIComponent(productId)}/${kind}.${ext}`;
+    const { error } = await client.storage
+      .from(PRODUCT_IMAGES_BUCKET)
+      .upload(path, bytes, { contentType: mime, upsert: true });
+    if (error) throw error;
+
+    const { data } = client.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  } catch (e) {
+    console.error(`Supabase storage upload error (${kind}):`, e);
+    return null;
+  }
+}
+
 export async function fetchProductsFromRemote() {
   const client = await getClient();
   if (!client) return;

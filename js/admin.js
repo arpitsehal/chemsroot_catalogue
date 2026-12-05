@@ -5,7 +5,7 @@ import { LABEL_COLORS, CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
 import { showToast, formatDate } from "./utils.js";
 import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.5";
 import { updateCartUI } from "./cart.js";
-import { useRemote, deleteProductRemote, upsertProductsRemote } from "./supabase.js";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js";
 
 // ── Selected-label chips on the add/edit form ──────────────
 export function renderFormLabels() {
@@ -400,11 +400,33 @@ export async function saveProduct(e) {
     image = state.uploadedImageDataUrl || fallbackImage;
   }
 
-  const visualAid = state.uploadedVisualAidDataUrl || null;
+  let visualAid = state.uploadedVisualAidDataUrl || null;
 
   if (!id || !name || !composition || !description || !category || labels.length === 0 || isNaN(price) || !packaging) {
     showToast("warning", "Missing Fields", "Please fill in all required fields and add at least one label.");
     return;
+  }
+
+  // Newly picked images arrive as client-resized data URLs. Push them to
+  // Supabase Storage now rather than letting the base64 land in the
+  // `products` row — keeps every future `select *` light instead of
+  // ballooning it the way the old base64-in-DB rows used to.
+  // `uploadedImageDataUrl`/`uploadedVisualAidDataUrl` also carry the
+  // product's *existing* image URL when editing without picking a new
+  // file (see editProduct()) -- only a "data:" value is a freshly picked
+  // file that actually needs uploading.
+  const productId = editId || id;
+  if (useRemote) {
+    if (state.uploadedImageDataUrl?.startsWith("data:")) {
+      const url = await uploadProductImageToStorage(productId, "image", state.uploadedImageDataUrl);
+      if (url) image = url;
+      else showToast("warning", "Storage Upload Failed", "Image saved locally but could not be uploaded to storage.");
+    }
+    if (state.uploadedVisualAidDataUrl?.startsWith("data:")) {
+      const url = await uploadProductImageToStorage(productId, "visual-aid", state.uploadedVisualAidDataUrl);
+      if (url) visualAid = url;
+      else showToast("warning", "Storage Upload Failed", "Visual aid saved locally but could not be uploaded to storage.");
+    }
   }
 
   if (editId) {
