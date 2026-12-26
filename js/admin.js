@@ -5,7 +5,7 @@ import { LABEL_COLORS, CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
 import { showToast, formatDate } from "./utils.js";
 import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.5";
 import { updateCartUI } from "./cart.js";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.7";
 
 // ── Selected-label chips on the add/edit form ──────────────
 export function renderFormLabels() {
@@ -464,34 +464,64 @@ export async function saveProduct(e) {
 }
 
 // ── Image upload (client-side resize) ──────────────────────
+// Phone photos arrive at ~3000-4000px; we cap the longest side so storage
+// stays reasonable, but keep enough resolution that small label text stays
+// legible (the old 400px/q0.7 cap made clicked photos unreadable).
+const MAX_IMAGE_DIMENSION = 1600;
+const JPEG_QUALITY = 0.9;
+
+function resizeImageFile(file, onDone) {
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const img = new Image();
+    img.onload = () => {
+      let source = img;
+      let width = img.naturalWidth;
+      let height = img.naturalHeight;
+      const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(width, height));
+      const targetW = Math.round(width * scale);
+      const targetH = Math.round(height * scale);
+
+      // Halve in steps: one big drawImage jump (e.g. 4000px -> 1600px)
+      // aliases and blurs fine text in several browsers.
+      while (width / 2 >= targetW) {
+        width = Math.round(width / 2);
+        height = Math.round(height / 2);
+        const step = document.createElement("canvas");
+        step.width = width;
+        step.height = height;
+        const sctx = step.getContext("2d");
+        sctx.imageSmoothingQuality = "high";
+        sctx.drawImage(source, 0, 0, width, height);
+        source = step;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = "#ffffff"; // transparent PNGs -> white, not black, in JPEG
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(source, 0, 0, targetW, targetH);
+      onDone(canvas.toDataURL("image/jpeg", JPEG_QUALITY));
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 export function handleImageUpload(file) {
   if (!file) {
     state.uploadedImageDataUrl = null;
     dom.formImagePreview.style.display = "none";
     return;
   }
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const MAX_WIDTH = 400;
-      let width = img.width;
-      let height = img.height;
-      if (width > MAX_WIDTH) {
-        height *= MAX_WIDTH / width;
-        width = MAX_WIDTH;
-      }
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      state.uploadedImageDataUrl = canvas.toDataURL("image/jpeg", 0.7);
-      dom.formImagePreview.src = state.uploadedImageDataUrl;
-      dom.formImagePreview.style.display = "block";
-    };
-    img.src = event.target.result;
-  };
-  reader.readAsDataURL(file);
+  resizeImageFile(file, (dataUrl) => {
+    state.uploadedImageDataUrl = dataUrl;
+    dom.formImagePreview.src = dataUrl;
+    dom.formImagePreview.style.display = "block";
+  });
 }
 
 export function handleVisualAidUpload(file) {
@@ -501,29 +531,12 @@ export function handleVisualAidUpload(file) {
     dom.formRemoveVisualAidBtn.style.display = "none";
     return;
   }
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const MAX_WIDTH = 500;
-      let width = img.width;
-      let height = img.height;
-      if (width > MAX_WIDTH) {
-        height *= MAX_WIDTH / width;
-        width = MAX_WIDTH;
-      }
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      state.uploadedVisualAidDataUrl = canvas.toDataURL("image/jpeg", 0.7);
-      dom.formVisualAidPreview.src = state.uploadedVisualAidDataUrl;
-      dom.formVisualAidPreview.style.display = "block";
-      dom.formRemoveVisualAidBtn.style.display = "inline-block";
-    };
-    img.src = event.target.result;
-  };
-  reader.readAsDataURL(file);
+  resizeImageFile(file, (dataUrl) => {
+    state.uploadedVisualAidDataUrl = dataUrl;
+    dom.formVisualAidPreview.src = dataUrl;
+    dom.formVisualAidPreview.style.display = "block";
+    dom.formRemoveVisualAidBtn.style.display = "inline-block";
+  });
 }
 
 export function removeVisualAid() {

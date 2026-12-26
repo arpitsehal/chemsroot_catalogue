@@ -49,8 +49,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.6";
-import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js";
+} from "./admin.js?v=3.7";
+import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.7";
 
 const debounce = (fn, ms) => {
   let t;

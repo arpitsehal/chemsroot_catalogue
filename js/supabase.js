@@ -55,7 +55,9 @@ export async function uploadProductImageToStorage(productId, kind, dataUrl) {
     if (error) throw error;
 
     const { data } = client.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
-    return data.publicUrl;
+    // Same path is overwritten on re-upload; version the URL so browsers/CDN
+    // don't keep serving the old (e.g. blurry) copy.
+    return `${data.publicUrl}?v=${Date.now()}`;
   } catch (e) {
     console.error(`Supabase storage upload error (${kind}):`, e);
     return null;
