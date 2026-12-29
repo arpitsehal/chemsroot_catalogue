@@ -21,9 +21,16 @@ export function removeFormLabel(lbl) {
   renderFormLabels();
 }
 
+// Shows /admin in the address bar while the login or panel is open, so that
+// refreshing or bookmarking the page comes back here.
+function showAdminUrl(on) {
+  history.replaceState(null, "", on ? "/admin" : "/");
+}
+
 // ── Login ──────────────────────────────────────────────────
 export function openAdminLogin() {
   dom.adminLoginModal.classList.add("open");
+  showAdminUrl(true);
   document.body.style.overflow = "hidden";
   dom.adminLoginError.textContent = "";
   dom.adminUsername.value = "";
@@ -33,6 +40,7 @@ export function openAdminLogin() {
 
 export function closeAdminLogin() {
   dom.adminLoginModal.classList.remove("open");
+  showAdminUrl(false);
   document.body.style.overflow = "";
 }
 
@@ -59,12 +67,14 @@ export async function attemptAdminLogin() {
 // ── Panel ──────────────────────────────────────────────────
 export function openAdminPanel() {
   dom.adminPanel.classList.add("open");
+  showAdminUrl(true);
   document.body.style.overflow = "hidden";
   switchAdminTab("products");
 }
 
 export function closeAdminPanel() {
   dom.adminPanel.classList.remove("open");
+  showAdminUrl(false);
   document.body.style.overflow = "";
 }
 

@@ -30,6 +30,7 @@ A professional, feature-rich B2B pharmaceutical product catalog designed for pha
 ```
 index.html          Markup + module entry point
 index.css           Light-pharma design system
+admin/index.html    Sends /admin to the admin login
 js/
   main.js           Entry point: bootstraps render + wires events
   store.js          Central state + localStorage persistence
@@ -67,6 +68,8 @@ The application is ready for instant deployment to static hosting platforms:
 - **Vercel**: Link your GitHub repository for automatic deployments.
 
 ## 🔒 Admin access
+The admin panel is at `/admin` (for example `http://localhost:3000/admin`). The catalogue has no link to it.
+
 Admins log in with a Supabase email and password. The database, not the website, decides who is an admin: visitors can only read products (without rates), and only users in the `admins` table can change anything.
 
 To set up a database, or add another admin, follow the steps at the top of `supabase_admin_security.sql`. To remove an admin, delete their user in Supabase (Authentication > Users).

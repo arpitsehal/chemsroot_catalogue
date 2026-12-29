@@ -208,7 +208,7 @@
     // Uses the login from the main site's admin panel.
     const { data: isAdmin } = await supabaseClient.rpc('is_admin');
     if (!isAdmin) {
-      showResult('Please log in from the <a href="index.html">catalogue</a> (Admin button) first, then come back to this page.', false);
+      showResult('Please <a href="/admin">log in as admin</a> first, then come back to this page.', false);
       return;
     }
 

@@ -23,7 +23,6 @@ export const dom = {
   adminLoginError: $("#admin-login-error"),
 
   // Admin panel
-  adminToggle: $("#admin-toggle-btn"),
   adminPanel: $("#admin-panel"),
   closeAdminBtn: $("#close-admin-btn"),
 

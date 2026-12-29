@@ -36,7 +36,7 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.14";
+} from "./admin.js?v=3.15";
 import { useRemote, fetchProductsFromRemote, restoreAdmin, adminLogout, onAdminSignedOut } from "./supabase.js?v=3.14";
 
 const debounce = (fn, ms) => {
@@ -64,6 +64,13 @@ function closeFilters() {
 // Settles once a remembered admin login has been checked.
 let adminReady = Promise.resolve(false);
 
+/* Opened by visiting /admin, which sends the browser to /#admin. */
+async function openAdmin() {
+  await adminReady;
+  if (state.isAdmin) openAdminPanel();
+  else openAdminLogin();
+}
+
 /* Back to the visitor view, without the rates. */
 async function leaveAdmin() {
   state.isAdmin = false;
@@ -87,6 +94,7 @@ async function init() {
   if (useRemote) {
     onAdminSignedOut(leaveAdmin);
     adminReady = restoreAdmin().catch(() => false);
+    if (location.hash === "#admin") openAdmin();
     if (!(await adminReady)) await fetchProductsFromRemote();
     refreshCatalog();
     populateAdminFilters();
@@ -258,13 +266,7 @@ function bindEvents() {
     { passive: true }
   );
 
-  // ── Admin entry ──
-  dom.adminToggle.addEventListener("click", async () => {
-    await adminReady;
-    if (state.isAdmin) openAdminPanel();
-    else openAdminLogin();
-  });
-
+  // ── Admin login ──
   dom.adminLoginClose.addEventListener("click", closeAdminLogin);
   dom.adminLoginModal.addEventListener("click", (e) => {
     if (e.target === dom.adminLoginModal) closeAdminLogin();
