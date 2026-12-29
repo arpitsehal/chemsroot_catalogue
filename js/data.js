@@ -27,12 +27,6 @@ export const PRODUCT_LABELS = [
   "Gastroenterology",
 ];
 
-// Admin credentials (in production, this would be server-side).
-export const ADMIN_CREDENTIALS = {
-  username: "admin",
-  password: "chemsroot@2026",
-};
-
 // Default image map by category.
 export const CATEGORY_IMAGES = {
   Tablets: "assets/pharma_tablets.png",

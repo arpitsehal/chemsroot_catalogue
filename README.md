@@ -66,8 +66,10 @@ The application is ready for instant deployment to static hosting platforms:
 - **GitHub Pages**: Push the code to a repository and enable Pages in settings.
 - **Vercel**: Link your GitHub repository for automatic deployments.
 
-## 🔒 Security Note
-This version currently uses `localStorage` for data persistence. This means data is saved locally on the user's browser. For a multi-user, synchronized production environment, it is recommended to connect this frontend to a cloud database like **Firebase** or **Supabase**.
+## 🔒 Admin access
+Admins log in with a Supabase email and password. The database, not the website, decides who is an admin: visitors can only read products (without rates), and only users in the `admins` table can change anything.
+
+To set up a database, or add another admin, follow the steps at the top of `supabase_admin_security.sql`. To remove an admin, delete their user in Supabase (Authentication > Users).
 
 ---
 

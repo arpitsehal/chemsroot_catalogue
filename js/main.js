@@ -36,8 +36,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.13";
-import { useRemote, fetchProductsFromRemote } from "./supabase.js?v=3.13";
+} from "./admin.js?v=3.14";
+import { useRemote, fetchProductsFromRemote, restoreAdmin, adminLogout, onAdminSignedOut } from "./supabase.js?v=3.14";
 
 const debounce = (fn, ms) => {
   let t;
@@ -61,6 +61,20 @@ function closeFilters() {
   document.body.classList.remove("filters-shown");
 }
 
+// Settles once a remembered admin login has been checked.
+let adminReady = Promise.resolve(false);
+
+/* Back to the visitor view, without the rates. */
+async function leaveAdmin() {
+  state.isAdmin = false;
+  closeDeleteModal();
+  closeAdminPanel();
+  state.products = state.products.map(({ rate, ...p }) => p);
+  saveToStorage("cr_products", state.products);
+  refreshCatalog();
+  showToast("info", "Logged out", "You are viewing the catalogue as a visitor.");
+}
+
 async function init() {
   // Paint immediately from local state — never block on the network.
   renderLabelPills();
@@ -71,13 +85,12 @@ async function init() {
 
   // Sync from Supabase in the background, then refresh affected views.
   if (useRemote) {
-    fetchProductsFromRemote().then(() => {
-      renderLabelPills();
-      renderFilterPills();
-      renderProducts();
-      populateAdminFilters();
-      if (state.isAdmin) renderAdminProducts();
-    });
+    onAdminSignedOut(leaveAdmin);
+    adminReady = restoreAdmin().catch(() => false);
+    if (!(await adminReady)) await fetchProductsFromRemote();
+    refreshCatalog();
+    populateAdminFilters();
+    if (dom.adminPanel.classList.contains("open")) renderAdminProducts();
   }
 }
 
@@ -246,7 +259,8 @@ function bindEvents() {
   );
 
   // ── Admin entry ──
-  dom.adminToggle.addEventListener("click", () => {
+  dom.adminToggle.addEventListener("click", async () => {
+    await adminReady;
     if (state.isAdmin) openAdminPanel();
     else openAdminLogin();
   });
@@ -265,6 +279,7 @@ function bindEvents() {
   // ── Admin panel ──
   // The panel covers the staging banner, so say it here too.
   $("#admin-env").hidden = window.CR_ENV.name !== "staging";
+  $("#admin-logout-btn").addEventListener("click", adminLogout);
   dom.closeAdminBtn.addEventListener("click", closeAdminPanel);
 
   $("#admin-add-btn").addEventListener("click", () => switchAdminTab("add"));

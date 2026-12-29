@@ -297,7 +297,8 @@ input, select, textarea { font-family: inherit; outline: none; }
 
 .admin-header { background: #fff; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
 .admin-header-inner { display: flex; align-items: center; gap: var(--space-xl); max-width: var(--max-width); margin: 0 auto; padding: 12px var(--space-lg); }
-.admin-header .pill-btn { margin-left: auto; background: var(--bg-glass); }
+.admin-header-actions { display: flex; gap: var(--space-sm); margin-left: auto; }
+.admin-header .pill-btn { background: var(--bg-glass); }
 
 .admin-tab-content { display: none; flex: 1; min-height: 0; overflow-y: auto; }
 .admin-tab-content.active { display: block; }
@@ -506,6 +507,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   .search-bar { order: 3; max-width: 100%; flex-basis: 100%; }
   .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .admin-header-inner { flex-wrap: wrap; gap: 10px; padding: 10px var(--space-md); }
+  .admin-header #close-admin-btn span { display: none; }
   .admin-page { padding: 16px var(--space-md) var(--space-xl); }
   .admin-title-actions { width: 100%; }
   .admin-title-actions > * { flex: 1 1 auto; }

@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=4.4" />
+  <link rel="stylesheet" href="index.css?v=4.5" />
 </head>
 <body>
 
@@ -128,8 +128,8 @@
       <h2>Admin Login</h2>
       <p class="modal-subtitle">Sign in to manage the catalogue.</p>
       <div class="input-group">
-        <label for="admin-username">Username</label>
-        <input type="text" id="admin-username" autocomplete="username" />
+        <label for="admin-username">Email</label>
+        <input type="email" id="admin-username" autocomplete="username" />
       </div>
       <div class="input-group">
         <label for="admin-password">Password</label>
@@ -151,7 +151,10 @@
             <div class="brand-sub">Admin<span class="admin-env" id="admin-env" hidden>Staging</span></div>
           </div>
         </div>
-        <button class="pill-btn" id="close-admin-btn"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></button>
+        <div class="admin-header-actions">
+          <button class="pill-btn" id="close-admin-btn" aria-label="Back to catalogue"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></button>
+          <button class="pill-btn" id="admin-logout-btn">Log out</button>
+        </div>
       </div>
     </header>
 
@@ -343,6 +346,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=4.5"></script>
+  <script type="module" src="js/main.js?v=4.6"></script>
 </body>
 </html>

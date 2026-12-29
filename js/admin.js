@@ -1,10 +1,10 @@
 /* Admin: login, panel, product CRUD, bulk CSV upload. */
 import { state, saveToStorage } from "./store.js";
 import { dom, $ } from "./dom.js";
-import { CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
+import { CATEGORY_IMAGES } from "./data.js";
 import { showToast } from "./utils.js";
 import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.8";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.13";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage, adminLogin } from "./supabase.js?v=3.14";
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
@@ -37,22 +37,23 @@ export function closeAdminLogin() {
 }
 
 export function validateAdminForm() {
-  dom.adminLoginBtn.disabled = !dom.adminUsername.value.trim() || !dom.adminPassword.value.trim();
+  dom.adminLoginBtn.disabled = !dom.adminUsername.value.trim() || !dom.adminPassword.value;
 }
 
-export function attemptAdminLogin() {
-  const user = dom.adminUsername.value.trim();
-  const pass = dom.adminPassword.value.trim();
-  if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
-    state.isAdmin = true;
-    closeAdminLogin();
-    openAdminPanel();
-    showToast("success", "Admin Login", "Welcome to the dashboard");
-  } else {
-    dom.adminLoginError.textContent = "Wrong username or password.";
-    dom.adminPassword.value = "";
-    dom.adminLoginBtn.disabled = true;
+export async function attemptAdminLogin() {
+  dom.adminLoginError.textContent = "";
+  dom.adminLoginBtn.disabled = true;
+  dom.adminLoginBtn.textContent = "Logging in…";
+  const error = await adminLogin(dom.adminUsername.value.trim(), dom.adminPassword.value);
+  dom.adminLoginBtn.textContent = "Log in";
+  dom.adminPassword.value = "";
+  if (error) {
+    dom.adminLoginError.textContent = error;
+    return;
   }
+  closeAdminLogin();
+  populateAdminFilters();
+  openAdminPanel();
 }
 
 // ── Panel ──────────────────────────────────────────────────
