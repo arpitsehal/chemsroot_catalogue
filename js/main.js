@@ -10,7 +10,7 @@ import {
   setCardSlide,
   filters,
   clearFilters,
-} from "./catalog.js?v=3.7";
+} from "./catalog.js?v=3.8";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
@@ -26,9 +26,9 @@ import {
   switchAdminTab,
   populateAdminFilters,
   renderAdminProducts,
-  renderAdminOrders,
   editProduct,
   deleteProduct,
+  closeDeleteModal,
   saveProduct,
   resetAdminForm,
   handleImageUpload,
@@ -36,8 +36,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.10";
-import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.10";
+} from "./admin.js?v=3.11";
+import { useRemote, fetchProductsFromRemote, seedSupabase } from "./supabase.js?v=3.11";
 
 const debounce = (fn, ms) => {
   let t;
@@ -47,9 +47,14 @@ const debounce = (fn, ms) => {
   };
 };
 
-function closeCatalogueDropdown() {
-  dom.catalogueDropdown?.classList.remove("open");
-  dom.catalogueDropdownBtn?.setAttribute("aria-expanded", "false");
+// Closes any open admin menu; returns whether there was one.
+function closeMenus(except) {
+  const open = [...document.querySelectorAll(".admin-dropdown.open")].filter((d) => d !== except);
+  open.forEach((d) => {
+    d.classList.remove("open");
+    d.querySelector(".admin-dropdown-toggle").setAttribute("aria-expanded", "false");
+  });
+  return open.length > 0;
 }
 
 function closeFilters() {
@@ -66,15 +71,12 @@ async function init() {
 
   // Sync from Supabase in the background, then refresh affected views.
   if (useRemote) {
-    Promise.allSettled([fetchProductsFromRemote(), fetchOrdersFromRemote()]).then(() => {
+    fetchProductsFromRemote().then(() => {
       renderLabelPills();
       renderFilterPills();
       renderProducts();
       populateAdminFilters();
-      if (state.isAdmin) {
-        renderAdminProducts();
-        renderAdminOrders();
-      }
+      if (state.isAdmin) renderAdminProducts();
     });
   }
 }
@@ -141,19 +143,12 @@ function bindEvents() {
   dom.downloadImageCatalogueBtn?.addEventListener("click", downloadImageCatalogue);
   dom.downloadVisualAidCatalogueBtn?.addEventListener("click", downloadVisualAidCatalogue);
 
-  // ── Catalogue download dropdown ──
-  dom.catalogueDropdownBtn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isOpen = dom.catalogueDropdown.classList.toggle("open");
-    dom.catalogueDropdownBtn.setAttribute("aria-expanded", String(isOpen));
-  });
-  dom.catalogueDropdownMenu?.addEventListener("click", (e) => {
-    if (e.target.closest(".admin-dropdown-item")) closeCatalogueDropdown();
-  });
+  // ── Admin menus (Import, Download) ──
   document.addEventListener("click", (e) => {
-    if (dom.catalogueDropdown?.classList.contains("open") && !dom.catalogueDropdown.contains(e.target)) {
-      closeCatalogueDropdown();
-    }
+    const toggle = e.target.closest(".admin-dropdown-toggle");
+    const menu = toggle?.closest(".admin-dropdown");
+    closeMenus(menu);
+    if (menu) toggle.setAttribute("aria-expanded", String(menu.classList.toggle("open")));
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
 
@@ -268,8 +263,12 @@ function bindEvents() {
   });
 
   // ── Admin panel ──
+  // The panel covers the staging banner, so say it here too.
+  $("#admin-env").hidden = window.CR_ENV.name !== "staging";
   dom.closeAdminBtn.addEventListener("click", closeAdminPanel);
   dom.adminTabBtns.forEach((btn) => btn.addEventListener("click", () => switchAdminTab(btn.dataset.tab)));
+
+  $("#admin-add-btn").addEventListener("click", () => switchAdminTab("add"));
 
   dom.adminProductSearch.addEventListener(
     "input",
@@ -370,7 +369,8 @@ function bindEvents() {
   // ── Global keyboard ──
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (dom.catalogueDropdown?.classList.contains("open")) closeCatalogueDropdown();
+    if (closeMenus()) return;
+    if ($("#delete-confirm-modal")?.classList.contains("open")) closeDeleteModal();
     else if (dom.imageZoomModal.classList.contains("open")) closeZoom();
     else if (detailsModal.classList.contains("open")) closeDetails();
     else if (document.body.classList.contains("filters-shown")) closeFilters();

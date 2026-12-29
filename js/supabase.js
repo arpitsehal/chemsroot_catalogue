@@ -111,7 +111,7 @@ export async function seedSupabase() {
     alert("Please configure the Supabase projects in js/env.js first.");
     return;
   }
-  if (!confirm("This will upload SEED_PRODUCTS to the Supabase database. Are you sure?")) return;
+  if (!confirm("This adds the starter products to the database and overwrites any product with the same ID. Continue?")) return;
 
   showToast("info", "Seeding", "Uploading products...");
   try {
@@ -119,7 +119,7 @@ export async function seedSupabase() {
     if (error) throw error;
     showToast("success", "Success", "Products seeded to database!");
     await fetchProductsFromRemote();
-    const { renderProducts } = await import("./catalog.js?v=3.7");
+    const { renderProducts } = await import("./catalog.js?v=3.8");
     renderProducts();
   } catch (err) {
     showToast("error", "Error", err.message);

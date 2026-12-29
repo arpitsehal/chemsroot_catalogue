@@ -1,20 +1,17 @@
 /* Admin: login, panel, product CRUD, orders, bulk CSV upload. */
 import { state, saveToStorage } from "./store.js";
-import { dom } from "./dom.js";
-import { LABEL_COLORS, CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
+import { dom, $ } from "./dom.js";
+import { CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
 import { showToast, formatDate } from "./utils.js";
-import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.7";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.10";
+import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.8";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage, fetchOrdersFromRemote } from "./supabase.js?v=3.11";
+
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
 // ── Selected-label chips on the add/edit form ──────────────
 export function renderFormLabels() {
   dom.formSelectedLabelsContainer.innerHTML = state.currentFormLabels
-    .map((l) => {
-      const c = LABEL_COLORS[l] || LABEL_COLORS.General;
-      return `<span class="form-label-chip" style="background:${c.bg};color:${c.text};border-color:${c.border};">
-        ${l} <span class="chip-remove" data-remove-label="${l}">✕</span>
-      </span>`;
-    })
+    .map((l) => `<button type="button" class="filter-chip" data-remove-label="${l}" aria-label="Remove ${l}">${l} ${icon("close")}</button>`)
     .join("");
   populateAdminFilters();
 }
@@ -52,7 +49,7 @@ export function attemptAdminLogin() {
     openAdminPanel();
     showToast("success", "Admin Login", "Welcome to the dashboard");
   } else {
-    dom.adminLoginError.textContent = "❌ Invalid username or password";
+    dom.adminLoginError.textContent = "Wrong username or password.";
     dom.adminPassword.value = "";
     dom.adminLoginBtn.disabled = true;
   }
@@ -63,8 +60,8 @@ export function openAdminPanel() {
   dom.adminPanel.classList.add("open");
   document.body.style.overflow = "hidden";
   switchAdminTab("products");
-  renderAdminProducts();
-  renderAdminOrders();
+  // Orders hold customer details, so they are only loaded here, never for visitors.
+  if (useRemote) fetchOrdersFromRemote().then(renderAdminOrders);
 }
 
 export function closeAdminPanel() {
@@ -73,7 +70,7 @@ export function closeAdminPanel() {
 }
 
 export function switchAdminTab(tab, skipReset) {
-  dom.adminTabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+  dom.adminTabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === (tab === "add" ? "products" : tab)));
   dom.adminProductsTab.classList.toggle("active", tab === "products");
   dom.adminOrdersTab.classList.toggle("active", tab === "orders");
   dom.adminAddTab.classList.toggle("active", tab === "add");
@@ -84,31 +81,30 @@ export function switchAdminTab(tab, skipReset) {
 }
 
 // ── Filters / selects ──────────────────────────────────────
+// Rebuilds a select's options without losing what is chosen in it.
+function fillSelect(select, first, values, last) {
+  const chosen = select.value;
+  const option = ([value, text]) => `<option value="${value}">${text}</option>`;
+  select.innerHTML = [first, ...values.map((v) => [v, v]), ...(last ? [last] : [])].map(option).join("");
+  select.value = chosen;
+  if (select.selectedIndex === -1) select.selectedIndex = 0;
+}
+
 export function populateAdminFilters() {
-  dom.adminCategoryFilterEl.innerHTML =
-    '<option value="All">All Categories</option>' +
-    state.dynamicCategories.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("");
+  // Include types and specialties that only exist on products.
+  const merge = (known, used) => [...new Set([...known, ...used])].filter((v) => v && v !== "All");
+  const categories = merge(state.dynamicCategories, state.products.map((p) => p.category));
+  const labels = merge(state.dynamicLabels, state.products.flatMap((p) => p.labels || []));
 
-  dom.adminLabelFilterEl.innerHTML =
-    '<option value="All">All Labels</option>' +
-    state.dynamicLabels.filter((l) => l !== "All").map((l) => `<option value="${l}">${l}</option>`).join("");
-
-  if (dom.formCategory) {
-    dom.formCategory.innerHTML =
-      '<option value="">Select Category</option>' +
-      state.dynamicCategories.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("") +
-      '<option value="Custom...">Custom...</option>';
-  }
-
-  if (dom.formLabelSelect) {
-    dom.formLabelSelect.innerHTML =
-      '<option value="">Select Label to Add...</option>' +
-      state.dynamicLabels
-        .filter((l) => l !== "All" && !state.currentFormLabels.includes(l))
-        .map((l) => `<option value="${l}">${l}</option>`)
-        .join("") +
-      '<option value="Custom...">Custom Label...</option>';
-  }
+  fillSelect(dom.adminCategoryFilterEl, ["All", "All types"], categories);
+  fillSelect(dom.adminLabelFilterEl, ["All", "All specialties"], labels);
+  fillSelect(dom.formCategory, ["", "Choose a type"], categories, ["Custom...", "+ New type"]);
+  fillSelect(
+    dom.formLabelSelect,
+    ["", "Add a specialty"],
+    labels.filter((l) => !state.currentFormLabels.includes(l)),
+    ["Custom...", "+ New specialty"]
+  );
 }
 
 // ── Products table ─────────────────────────────────────────
@@ -126,8 +122,9 @@ export function renderAdminProducts() {
     );
   }
 
+  $("#admin-product-count").textContent = `${list.length} product${list.length !== 1 ? "s" : ""}`;
   if (list.length === 0) {
-    dom.adminProductsTbody.innerHTML = `<tr><td colspan="8" class="table-empty">No products found</td></tr>`;
+    dom.adminProductsTbody.innerHTML = `<tr><td colspan="7" class="admin-empty"><strong>No products found</strong>Try a different search or filter.</td></tr>`;
     return;
   }
 
@@ -135,26 +132,21 @@ export function renderAdminProducts() {
     .map(
       (p) => `
       <tr>
-        <td><code class="cell-id">${p.id}</code></td>
-        <td class="product-name-cell">${p.name}</td>
-        <td class="composition-cell">${p.composition}</td>
-        <td>${p.category}</td>
-        <td>
-          <div class="label-cell-wrap">
-            ${(p.labels || ["General"])
-              .map((lbl) => {
-                const c = LABEL_COLORS[lbl] || LABEL_COLORS.General;
-                return `<span class="label-cell-tag" style="background:${c.bg};color:${c.text};border-color:${c.border};">${lbl}</span>`;
-              })
-              .join("")}
+        <td class="cell-main">
+          <div class="cell-product">
+            <img src="${p.image}" alt="" loading="lazy" decoding="async" />
+            <div><strong>${p.name}</strong><small>${p.id}</small></div>
           </div>
         </td>
-        <td class="price-cell">₹${p.price.toFixed(2)}</td>
-        <td class="rate-cell">${p.rate != null && p.rate !== "" && !isNaN(p.rate) ? "₹" + Number(p.rate).toFixed(2) : "<span class=\"rate-empty\">NA</span>"}</td>
-        <td>
+        <td class="cell-composition"><span title="${p.composition}">${p.composition}</span></td>
+        <td>${p.category}</td>
+        <td class="cell-specialty"><div class="cell-labels">${(p.labels || ["General"]).map((l) => `<span class="card-tag">${l}</span>`).join("")}</div></td>
+        <td class="num${p.price > 0 ? "" : " cell-zero"}" data-label="MRP">₹${p.price.toFixed(2)}</td>
+        <td class="num" data-label="Rate">${p.rate != null && p.rate !== "" && !isNaN(p.rate) ? "₹" + Number(p.rate).toFixed(2) : '<span class="cell-empty">Not set</span>'}</td>
+        <td class="cell-actions">
           <div class="admin-actions-cell">
-            <button class="admin-action-btn edit" data-edit-id="${p.id}">✏️ Edit</button>
-            <button class="admin-action-btn delete" data-delete-id="${p.id}">🗑️ Delete</button>
+            <button class="admin-action-btn edit" data-edit-id="${p.id}" aria-label="Edit ${p.name}" title="Edit">${icon("edit")}</button>
+            <button class="admin-action-btn delete" data-delete-id="${p.id}" aria-label="Delete ${p.name}" title="Delete">${icon("trash")}</button>
           </div>
         </td>
       </tr>`
@@ -164,44 +156,33 @@ export function renderAdminProducts() {
 
 // ── Orders ─────────────────────────────────────────────────
 export function renderAdminOrders() {
-  if (state.orders.length === 0) {
-    dom.adminOrdersContent.innerHTML = `
-      <div class="admin-empty">
-        <div class="empty-icon">📋</div>
-        <p>No orders yet</p>
-        <p class="empty-hint">Orders placed by customers will appear here.</p>
-      </div>`;
+  // Database rows use snake_case; orders saved in this browser use camelCase.
+  const orders = state.orders
+    .map((o) => ({
+      id: o.orderId ?? o.order_id,
+      placedAt: o.placedAt ?? o.placed_at,
+      boxes: o.totalBoxes ?? o.total_boxes,
+      customer: o.customer || {},
+      items: o.items || [],
+    }))
+    .sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt));
+
+  $("#admin-order-count").textContent = orders.length ? `${orders.length} order${orders.length !== 1 ? "s" : ""}` : "";
+  if (orders.length === 0) {
+    dom.adminOrdersContent.innerHTML = `<div class="admin-card admin-empty"><strong>No past orders</strong>Orders placed before online ordering was removed appear here.</div>`;
     return;
   }
-
-  const sorted = [...state.orders].reverse();
-  dom.adminOrdersContent.innerHTML = sorted
+  dom.adminOrdersContent.innerHTML = orders
     .map(
-      (order) => `
-      <div class="admin-order">
+      (o) => `
+      <article class="admin-card admin-order">
         <div class="admin-order-header">
-          <span class="admin-order-id">${order.orderId}</span>
-          <span class="admin-order-date">${formatDate(order.placedAt)}</span>
+          <div><strong>${o.customer.name || "Unknown customer"}</strong><span>${o.customer.phone || ""}</span></div>
+          <div class="admin-order-meta">${o.id}<br />${formatDate(o.placedAt)}</div>
         </div>
-        <div class="admin-order-customer">
-          <strong>${order.customer.name}</strong> · 📱 ${order.customer.phone}
-        </div>
-        <div class="admin-order-items">
-          ${order.items
-            .map(
-              (item) => `
-            <div class="admin-order-item">
-              <span>${item.name}</span>
-              <span class="order-item-qty">×${item.qty} Boxes</span>
-            </div>`
-            )
-            .join("")}
-        </div>
-        <div class="admin-order-total">
-          <span>Total Quantities</span>
-          <span>${order.totalBoxes} Boxes</span>
-        </div>
-      </div>`
+        ${o.items.map((i) => `<div class="admin-order-item"><span>${i.name}</span><span>${i.qty} boxes</span></div>`).join("")}
+        <div class="admin-order-total"><span>Total</span><span>${o.boxes} boxes</span></div>
+      </article>`
     )
     .join("");
 }
@@ -236,8 +217,8 @@ export function resetAdminForm() {
   dom.formLabelSelect.style.display = "block";
   state.currentFormLabels = [];
   renderFormLabels();
-  dom.formTitle.textContent = "Add New Product";
-  dom.formSubmitBtn.textContent = "Add Product";
+  dom.formTitle.textContent = "Add product";
+  dom.formSubmitBtn.textContent = "Add product";
   dom.formProductId.disabled = false;
 }
 
@@ -286,8 +267,8 @@ export function editProduct(productId) {
     dom.formRemoveVisualAidBtn.style.display = "none";
   }
 
-  dom.formTitle.textContent = `Edit Product — ${p.id}`;
-  dom.formSubmitBtn.textContent = "Save Changes";
+  dom.formTitle.textContent = `Edit ${p.name}`;
+  dom.formSubmitBtn.textContent = "Save changes";
 }
 
 // ── Delete ─────────────────────────────────────────────────
@@ -305,13 +286,13 @@ function showDeleteModal(name, id) {
     modal.id = "delete-confirm-modal";
     modal.className = "modal-overlay";
     modal.innerHTML = `
-      <div class="modal delete-modal">
-        <div class="delete-modal-icon">🗑️</div>
-        <h3 id="delete-modal-title">Delete Product?</h3>
-        <p class="delete-modal-msg" id="delete-modal-msg"></p>
+      <div class="modal delete-modal" role="alertdialog" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-msg">
+        <div class="modal-icon">${icon("trash")}</div>
+        <h2 id="delete-modal-title">Delete this product?</h2>
+        <p class="modal-subtitle" id="delete-modal-msg"></p>
         <div class="delete-modal-actions">
-          <button class="modal-btn btn-danger" id="delete-confirm-yes">Delete</button>
-          <button class="modal-btn secondary" id="delete-confirm-no">Cancel</button>
+          <button class="btn-outline" id="delete-confirm-no">Cancel</button>
+          <button class="btn-solid btn-danger" id="delete-confirm-yes">Delete</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -325,11 +306,11 @@ function showDeleteModal(name, id) {
       if (e.target === modal) closeDeleteModal();
     });
   }
-  document.getElementById("delete-modal-msg").textContent = `"${name}" (${id}) — This action cannot be undone.`;
+  document.getElementById("delete-modal-msg").textContent = `${name} (${id}) will be removed from the catalogue. This cannot be undone.`;
   modal.classList.add("open");
 }
 
-function closeDeleteModal() {
+export function closeDeleteModal() {
   const modal = document.getElementById("delete-confirm-modal");
   if (modal) modal.classList.remove("open");
   state.pendingDeleteId = null;
@@ -349,7 +330,6 @@ async function confirmDelete(productId) {
 
   state.products = state.products.filter((pr) => pr.id !== productId);
   saveToStorage("cr_products", state.products);
-
 
   renderProducts();
   renderAdminProducts();

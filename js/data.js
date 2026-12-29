@@ -27,18 +27,6 @@ export const PRODUCT_LABELS = [
   "Gastroenterology",
 ];
 
-// Map label → color tokens for visual pills/tags.
-export const LABEL_COLORS = {
-  General: { bg: "rgba(100,116,139,0.12)", text: "#475569", border: "rgba(100,116,139,0.3)" },
-  Gynecology: { bg: "rgba(236,72,153,0.12)", text: "#DB2777", border: "rgba(236,72,153,0.3)" },
-  Cardiac: { bg: "rgba(239,68,68,0.12)", text: "#DC2626", border: "rgba(239,68,68,0.3)" },
-  Neurology: { bg: "rgba(139,92,246,0.12)", text: "#7C3AED", border: "rgba(139,92,246,0.3)" },
-  Orthopedic: { bg: "rgba(217,119,6,0.12)", text: "#D97706", border: "rgba(217,119,6,0.3)" },
-  Dermatology: { bg: "rgba(13,148,136,0.12)", text: "#0D9488", border: "rgba(13,148,136,0.3)" },
-  Pediatric: { bg: "rgba(37,99,235,0.12)", text: "#2563EB", border: "rgba(37,99,235,0.3)" },
-  Gastroenterology: { bg: "rgba(5,150,105,0.12)", text: "#059669", border: "rgba(5,150,105,0.3)" },
-};
-
 // Admin credentials (in production, this would be server-side).
 export const ADMIN_CREDENTIALS = {
   username: "admin",

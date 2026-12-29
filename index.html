@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=4.2" />
+  <link rel="stylesheet" href="index.css?v=4.3" />
 </head>
 <body>
 
@@ -19,6 +19,12 @@
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="8.500" cy="17" r="2.300"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4 3.500 3 3-2.500 5 4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.500V4.500M7.500 9 12 4.500 16.500 9M4.500 20h15"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4.500 19.500 1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500l-4 1Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7m-8 0 .8 12.500h9.400L17.500 7M10 11v5m4-5v5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
@@ -118,106 +124,124 @@
   <div class="modal-overlay" id="admin-login-modal">
     <div class="modal">
       <button class="modal-close" id="admin-login-close" aria-label="Close">✕</button>
-      <div class="modal-icon admin-icon">🔐</div>
+      <div class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
       <h2>Admin Login</h2>
-      <p class="modal-subtitle">Enter your admin credentials to access the dashboard.</p>
+      <p class="modal-subtitle">Sign in to manage the catalogue.</p>
       <div class="input-group">
         <label for="admin-username">Username</label>
-        <input type="text" id="admin-username" placeholder="Enter username" autocomplete="username" />
+        <input type="text" id="admin-username" autocomplete="username" />
       </div>
       <div class="input-group">
         <label for="admin-password">Password</label>
-        <input type="password" id="admin-password" placeholder="Enter password" autocomplete="current-password" />
+        <input type="password" id="admin-password" autocomplete="current-password" />
       </div>
-      <div class="admin-login-error" id="admin-login-error"></div>
-      <button class="modal-btn" id="admin-login-btn" disabled>Login to Dashboard</button>
+      <div class="admin-login-error" id="admin-login-error" role="alert"></div>
+      <button class="btn-solid btn-block" id="admin-login-btn" disabled>Log in</button>
     </div>
   </div>
 
   <!-- ====== ADMIN PANEL (Full Page) ====== -->
   <div class="admin-panel" id="admin-panel">
-    <div class="admin-header">
-      <div class="admin-header-left">
-        <h2>📋 Admin Dashboard</h2>
-        <span class="admin-user-tag" id="admin-user-tag">Logged in as admin</span>
-      </div>
-      <div class="admin-header-right">
-        <button class="admin-tab-btn active" data-tab="products" id="admin-tab-products">Products</button>
-        <button class="admin-tab-btn" data-tab="orders" id="admin-tab-orders">Orders</button>
-        <button class="admin-tab-btn" data-tab="add" id="admin-tab-add">+ Add Product</button>
-        <input type="file" id="admin-bulk-upload-input" accept=".csv" style="display:none;" />
-        <button class="modal-btn secondary" id="admin-bulk-upload-btn" style="padding: 6px 12px; font-size: 0.85rem; height: auto; margin-right: 4px;" title="Upload CSV">📁 Bulk Upload</button>
-        <button class="modal-btn secondary" id="admin-bulk-sample-btn" style="padding: 6px 12px; font-size: 0.85rem; height: auto; margin-right: 8px;" title="Download Sample CSV">⬇️ Sample CSV</button>
-        <button class="modal-btn secondary" id="admin-seed-supabase-btn" style="padding: 6px 12px; font-size: 0.85rem; height: auto; margin-right: 8px; background: #3ECF8E; color: white;" title="Seed Supabase from products.js">🌱 Seed Supabase</button>
-        <div class="admin-dropdown" id="catalogue-dropdown">
-          <button type="button" class="admin-dropdown-toggle" id="catalogue-dropdown-btn" aria-haspopup="true" aria-expanded="false">
-            📥 Download Catalogue <span class="dropdown-caret">▾</span>
-          </button>
-          <div class="admin-dropdown-menu" id="catalogue-dropdown-menu">
-            <button type="button" class="admin-dropdown-item" id="download-catalogue-btn">📄 Product Catalogue</button>
-            <button type="button" class="admin-dropdown-item" id="download-rate-catalogue-btn">💰 Rate Catalogue <span class="admin-only-tag">Admin only</span></button>
-            <button type="button" class="admin-dropdown-item" id="download-image-catalogue-btn">🖼️ Image Catalogue</button>
-            <button type="button" class="admin-dropdown-item" id="download-visual-aid-catalogue-btn">🩺 Visual Aid Catalogue</button>
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="logo-area">
+          <img src="assets/logo.jpg" alt="Chems Root Pharmaceutical Logo" />
+          <div>
+            <div class="brand-text">Chems Root</div>
+            <div class="brand-sub">Admin<span class="admin-env" id="admin-env" hidden>Staging</span></div>
           </div>
         </div>
-        <button class="close-cart-btn" id="close-admin-btn" aria-label="Close">✕</button>
+        <nav class="admin-tabs" aria-label="Admin sections">
+          <button class="admin-tab-btn active" data-tab="products">Products</button>
+          <button class="admin-tab-btn" data-tab="orders">Past orders</button>
+        </nav>
+        <button class="pill-btn" id="close-admin-btn"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></button>
       </div>
-    </div>
+    </header>
 
     <!-- Admin Tab: Products List -->
     <div class="admin-tab-content active" id="admin-products-tab">
-      <div class="admin-toolbar">
-        <div class="search-bar admin-search">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="admin-product-search" placeholder="Search products..." />
+      <div class="admin-page">
+        <div class="admin-title-row">
+          <div class="products-title">
+            <h2>Products</h2>
+            <span class="product-count" id="admin-product-count" aria-live="polite"></span>
+          </div>
+          <div class="admin-title-actions">
+            <input type="file" id="admin-bulk-upload-input" accept=".csv" hidden />
+            <div class="admin-dropdown">
+              <button type="button" class="pill-btn admin-dropdown-toggle" aria-haspopup="true" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span>Import</span><svg class="icon dropdown-caret" aria-hidden="true"><use href="#i-down"></use></svg></button>
+              <div class="admin-dropdown-menu">
+                <button type="button" class="admin-dropdown-item" id="admin-bulk-upload-btn">Upload products (CSV)</button>
+                <button type="button" class="admin-dropdown-item" id="admin-bulk-sample-btn">Download sample CSV</button>
+                <button type="button" class="admin-dropdown-item admin-dropdown-item-divided" id="admin-seed-supabase-btn">Load starter products<small>Overwrites products with the same ID</small></button>
+              </div>
+            </div>
+            <div class="admin-dropdown">
+              <button type="button" class="pill-btn admin-dropdown-toggle" aria-haspopup="true" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download</span><svg class="icon dropdown-caret" aria-hidden="true"><use href="#i-down"></use></svg></button>
+              <div class="admin-dropdown-menu">
+                <button type="button" class="admin-dropdown-item" id="download-catalogue-btn">Product catalogue</button>
+                <button type="button" class="admin-dropdown-item" id="download-image-catalogue-btn">Image catalogue</button>
+                <button type="button" class="admin-dropdown-item" id="download-visual-aid-catalogue-btn">Visual aid catalogue</button>
+                <button type="button" class="admin-dropdown-item admin-dropdown-item-divided" id="download-rate-catalogue-btn">Rate catalogue<small>Includes your rates. Don't share with customers.</small></button>
+              </div>
+            </div>
+            <button class="btn-solid btn-icon" id="admin-add-btn"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add product</span></button>
+          </div>
         </div>
-        <div class="admin-filters">
-          <select id="admin-category-filter">
-            <option value="All">All Categories</option>
-          </select>
-          <select id="admin-label-filter">
-            <option value="All">All Labels</option>
-          </select>
+        <div class="admin-card">
+          <div class="admin-toolbar">
+            <div class="search-bar admin-search">
+              <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+              <input type="search" id="admin-product-search" placeholder="Search by name, composition or ID" aria-label="Search products" />
+            </div>
+            <select id="admin-category-filter" aria-label="Product type"></select>
+            <select id="admin-label-filter" aria-label="Medical specialty"></select>
+          </div>
+          <div class="admin-products-table-wrap">
+            <table class="admin-products-table" id="admin-products-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Composition</th>
+                  <th>Type</th>
+                  <th>Specialty</th>
+                  <th class="num">MRP</th>
+                  <th class="num" title="Only shown in the admin panel">Rate</th>
+                  <th><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="admin-products-table-wrap">
-        <table class="admin-products-table" id="admin-products-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Product Name</th>
-              <th>Composition</th>
-              <th>Category</th>
-              <th>Label</th>
-              <th>Price</th>
-              <th>Rate <span class="admin-only-tag">Admin only</span></th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="admin-products-tbody"></tbody>
-        </table>
       </div>
     </div>
 
-    <!-- Admin Tab: Orders -->
+    <!-- Admin Tab: Past orders -->
     <div class="admin-tab-content" id="admin-orders-tab">
-      <div class="admin-content" id="admin-orders-content"></div>
+      <div class="admin-page admin-page-narrow">
+        <div class="admin-title-row"><div class="products-title"><h2>Past orders</h2><span class="product-count" id="admin-order-count"></span></div></div>
+        <div id="admin-orders-content"></div>
+      </div>
     </div>
 
     <!-- Admin Tab: Add / Edit Product -->
     <div class="admin-tab-content" id="admin-add-tab">
-      <div class="admin-form-wrap">
-        <h3 id="admin-form-title">Add New Product</h3>
-        <form id="admin-product-form" class="admin-product-form">
-          <input type="hidden" id="form-edit-id" value="" />
+      <form id="admin-product-form" class="admin-page admin-page-narrow">
+        <div class="admin-title-row"><h2 id="admin-form-title">Add product</h2></div>
+        <input type="hidden" id="form-edit-id" value="" />
+
+        <section class="admin-card form-section">
+          <h3>Basic details</h3>
           <div class="form-row">
+            <div class="input-group">
+              <label for="form-product-name">Product name</label>
+              <input type="text" id="form-product-name" placeholder="e.g. ChemsRoot Paracetamol 500mg" required />
+            </div>
             <div class="input-group">
               <label for="form-product-id">Product ID</label>
               <input type="text" id="form-product-id" placeholder="e.g. CR-TAB-010" required />
-            </div>
-            <div class="input-group">
-              <label for="form-product-name">Product Name</label>
-              <input type="text" id="form-product-name" placeholder="e.g. ChemsRoot Paracetamol 500mg" required />
             </div>
           </div>
           <div class="input-group">
@@ -226,81 +250,82 @@
           </div>
           <div class="input-group">
             <label for="form-description">Description</label>
-            <textarea id="form-description" rows="3" placeholder="Brief product description..." required></textarea>
+            <textarea id="form-description" rows="3" required></textarea>
           </div>
+        </section>
+
+        <section class="admin-card form-section">
+          <h3>Type and specialty</h3>
           <div class="form-row">
             <div class="input-group">
-              <label for="form-category">Category</label>
-              <select id="form-category" required>
-                <option value="">Select Category</option>
-              </select>
-              <input type="text" id="form-custom-category" placeholder="Enter custom category" style="display:none; margin-top:8px;" />
+              <label for="form-category">Product type</label>
+              <select id="form-category" required></select>
+              <input type="text" id="form-custom-category" class="form-extra" placeholder="New product type" aria-label="New product type" style="display:none;" />
             </div>
-            <div class="input-group" style="grid-column: span 1;">
-              <label>Medical Specialty Labels</label>
-              <select id="form-label-select">
-                <option value="">Select Label to Add...</option>
-              </select>
-              <div style="display:none; gap:8px; margin-top:8px;" id="form-custom-label-wrap">
-                <input type="text" id="form-custom-label" placeholder="New label name..." style="flex:1;" />
-                <button type="button" id="form-add-label-btn" class="modal-btn secondary" style="margin-top:0; width:auto; padding:0 16px;">Add</button>
-                <button type="button" id="form-cancel-custom-label-btn" class="modal-btn secondary" style="margin-top:0; width:auto; padding:0 12px;">✕</button>
+            <div class="input-group">
+              <label for="form-label-select">Medical specialty <small>(add one or more)</small></label>
+              <select id="form-label-select"></select>
+              <div class="form-custom-label" id="form-custom-label-wrap" style="display:none;">
+                <input type="text" id="form-custom-label" placeholder="New specialty" aria-label="New specialty" />
+                <button type="button" id="form-add-label-btn" class="btn-outline">Add</button>
+                <button type="button" id="form-cancel-custom-label-btn" class="btn-plain">Cancel</button>
               </div>
-              <div id="form-selected-labels-container" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;">
-                <!-- Selected label pills go here -->
-              </div>
+              <div class="form-chips" id="form-selected-labels-container"></div>
             </div>
           </div>
-          <div class="form-row">
+          <div class="input-group form-half">
+            <label for="form-badge">Badge <small>(optional)</small></label>
+            <select id="form-badge">
+              <option value="">None</option>
+              <option value="New">New</option>
+              <option value="Popular">Popular</option>
+              <option value="Bestseller">Bestseller</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="admin-card form-section">
+          <h3>Price and packaging</h3>
+          <div class="form-row form-row-3">
             <div class="input-group">
-              <label for="form-price">Price (₹)</label>
+              <label for="form-price">MRP (₹)</label>
               <input type="number" id="form-price" step="0.01" min="0" placeholder="0.00" required />
             </div>
             <div class="input-group">
-              <label for="form-rate">Rate (₹) <span class="admin-only-tag">Admin only</span></label>
+              <label for="form-rate">Rate (₹) <small>(admin panel only)</small></label>
               <input type="number" id="form-rate" step="0.01" min="0" placeholder="0.00" />
             </div>
-          </div>
-          <div class="form-row">
             <div class="input-group">
               <label for="form-packaging">Packaging</label>
               <input type="text" id="form-packaging" placeholder="e.g. Strip of 10 tablets" required />
             </div>
           </div>
+        </section>
+
+        <section class="admin-card form-section">
+          <h3>Images</h3>
           <div class="form-row">
             <div class="input-group">
-              <label for="form-badge">Badge (optional)</label>
-              <select id="form-badge">
-                <option value="">None</option>
-                <option value="New">New</option>
-                <option value="Popular">Popular</option>
-                <option value="Bestseller">Bestseller</option>
-              </select>
+              <label for="form-image">Product photo <small>(optional)</small></label>
+              <input type="file" id="form-image" accept="image/*" />
+              <p class="form-hint">Without a photo, a standard picture for the product type is used.</p>
+              <img id="form-image-preview" class="form-preview" alt="Product photo preview" style="display:none;" />
             </div>
             <div class="input-group">
-              <label for="form-image">Product Image <small style="color:var(--text-muted);">(optional)</small></label>
-              <input type="file" id="form-image" accept="image/*" style="font-size:0.8rem;" />
-              <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Leave empty to auto-assign by category</div>
-              <img id="form-image-preview" style="display:none; margin-top:8px; max-height:80px; border-radius:6px; border:1px solid var(--border-medium); object-fit:contain;" />
+              <label for="form-visual-aid">Visual aid <small>(optional)</small></label>
+              <input type="file" id="form-visual-aid" accept="image/*" />
+              <p class="form-hint">Customers open it with the "Visual aid" button on the product.</p>
+              <img id="form-visual-aid-preview" class="form-preview" alt="Visual aid preview" style="display:none;" />
+              <button type="button" class="btn-plain btn-plain-danger" id="form-remove-visual-aid-btn" style="display:none;">Remove visual aid</button>
             </div>
           </div>
-          <div class="form-row">
-            <div class="input-group">
-              <label for="form-visual-aid">🩺 Visual Aid Image <small style="color:var(--text-muted);">(optional)</small></label>
-              <input type="file" id="form-visual-aid" accept="image/*" style="font-size:0.8rem;" />
-              <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Shown when a customer swipes left on this product's image in the catalog</div>
-              <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
-                <img id="form-visual-aid-preview" style="display:none; max-height:80px; border-radius:6px; border:1px solid var(--border-medium); object-fit:contain;" />
-                <button type="button" class="modal-btn secondary" id="form-remove-visual-aid-btn" style="display:none; margin-top:0; width:auto; padding:0 12px;">✕ Remove</button>
-              </div>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="modal-btn" id="form-submit-btn">Add Product</button>
-            <button type="button" class="modal-btn secondary" id="form-cancel-btn">Cancel</button>
-          </div>
-        </form>
-      </div>
+        </section>
+
+        <div class="form-actions">
+          <button type="button" class="btn-outline" id="form-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-solid" id="form-submit-btn">Add product</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -331,6 +356,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=4.2"></script>
+  <script type="module" src="js/main.js?v=4.3"></script>
 </body>
 </html>
