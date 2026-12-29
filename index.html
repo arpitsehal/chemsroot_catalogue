@@ -4,20 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chems Root Pharmaceutical — Product Catalog</title>
-  <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more. Place your order online." />
+  <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=4.0" />
+  <link rel="stylesheet" href="index.css?v=4.1" />
 </head>
 <body>
 
   <!-- ====== ICONS ====== -->
   <svg style="display:none" aria-hidden="true">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.300a4.800 4.800 0 0 1 8.500 3c0 6.300-8.500 11.200-8.500 11.200Z"/></symbol>
     <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Zm0 9 8-4.500M12 12v9m0-9L4 7.500"/></symbol>
-    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 11h10.100L20 7.500H6.200"/><circle cx="9" cy="19.500" r="1.300"/><circle cx="16.500" cy="19.500" r="1.300"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.500-4 4.500 4.500 4.500-4.500M4.500 20h15"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="8.500" cy="17" r="2.300"/></symbol>
@@ -40,16 +37,6 @@
         <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
         <input type="search" id="search-input" placeholder="Search by name, composition or specialty" aria-label="Search products" autocomplete="off" />
       </div>
-
-      <!-- Header options: copy a button to add a new one -->
-      <nav class="header-actions" aria-label="Account and cart">
-        <button class="header-btn" id="favourites-btn"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>Favourites</span></button>
-        <button class="header-btn" id="orders-btn"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>Orders</span></button>
-        <button class="header-btn" id="cart-toggle-btn">
-          <span class="header-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span class="cart-badge" id="cart-badge">0</span></span><span>Cart</span>
-        </button>
-        <button class="header-btn user-btn" id="user-btn"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span id="user-label">Login</span></button>
-      </nav>
     </div>
   </header>
 
@@ -72,17 +59,6 @@
           <button class="filters-close" id="filters-close" aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
         </div>
         <div class="filters-scroll">
-          <fieldset class="filter-group">
-            <legend>Price range (MRP)</legend>
-            <div class="price-slider" id="price-slider">
-              <input type="range" id="price-min-range" min="0" max="100" aria-label="Lowest price" />
-              <input type="range" id="price-max-range" min="0" max="100" aria-label="Highest price" />
-            </div>
-            <div class="price-inputs">
-              <label>₹<input type="number" id="price-min" min="0" aria-label="Lowest price in rupees" /></label>
-              <label>₹<input type="number" id="price-max" min="0" aria-label="Highest price in rupees" /></label>
-            </div>
-          </fieldset>
           <fieldset class="filter-group">
             <legend>Product type</legend>
             <div id="filter-pills"><!-- Rendered by JS --></div>
@@ -137,93 +113,6 @@
 
   <!-- ====== PRINTABLE CATALOGUE (Hidden) ====== -->
   <div id="printable-catalogue" style="display:none;"></div>
-
-  <!-- ====== CART OVERLAY + PANEL ====== -->
-  <div class="cart-overlay" id="cart-overlay"></div>
-  <aside class="cart-panel" id="cart-panel">
-    <div class="cart-header">
-      <h2><span class="header-icon">🛒</span> Your Cart</h2>
-      <button class="close-cart-btn" id="close-cart-btn" aria-label="Close cart">✕</button>
-    </div>
-    <div class="cart-items" id="cart-items"></div>
-    <div class="cart-footer" id="cart-footer" style="display: none;">
-      <div class="cart-summary">
-        <div class="cart-summary-row">
-          <span>Items</span>
-          <span id="cart-item-count">0</span>
-        </div>
-        <div class="cart-summary-row total">
-          <span>Total</span>
-          <span id="cart-total">₹0.00</span>
-        </div>
-      </div>
-      <button class="checkout-btn" id="checkout-btn">
-        <span>Proceed to Checkout</span>
-        <span>→</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- ====== CUSTOMER LOGIN MODAL (Phone Number Only) ====== -->
-  <div class="modal-overlay" id="customer-login-modal">
-    <div class="modal">
-      <button class="modal-close" id="customer-modal-close" aria-label="Close">✕</button>
-      
-      <!-- Step 1: Phone Login -->
-      <div class="login-step active" id="customer-step-phone">
-        <div class="modal-icon">📱</div>
-        <h2>Enter Your Details</h2>
-        <p class="modal-subtitle">Enter your name and mobile number to place your order.</p>
-        <div class="input-group">
-          <label for="customer-name">Your Name</label>
-          <input type="text" id="customer-name" placeholder="e.g. Dr. Sharma" />
-        </div>
-        <div class="input-group">
-          <label for="phone-input">Mobile Number</label>
-          <input type="tel" id="phone-input" placeholder="+91 98765 43210" maxlength="15" />
-        </div>
-        <button class="modal-btn" id="customer-login-btn" disabled>Login & Place Order</button>
-      </div>
-
-      <!-- Step 2: Order Confirmation -->
-      <div class="login-step" id="customer-step-success">
-        <div class="success-icon">✓</div>
-        <h2>Order Placed Successfully!</h2>
-        <p class="modal-subtitle">Thank you for your order. We'll get back to you shortly.</p>
-        <div class="order-confirmation" id="order-confirmation" style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px; border:1px solid #e5e7eb;"></div>
-        
-        <div style="display:flex; gap:10px; flex-direction:column; margin-bottom:15px;">
-          <button class="modal-btn" id="btn-save-receipt" style="background:var(--brand-teal); display:flex; align-items:center; justify-content:center; gap:8px;">
-            <span>📸</span> Save Receipt Image
-          </button>
-          <button class="modal-btn" id="btn-share-wa" style="background:#25D366; display:flex; align-items:center; justify-content:center; gap:8px;">
-            <span>💬</span> Share on WhatsApp
-          </button>
-        </div>
-        
-        <button class="modal-btn secondary" id="continue-shopping-btn">Continue Shopping</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== CUSTOMER DASHBOARD MODAL ====== -->
-  <div class="modal-overlay" id="customer-dashboard-modal">
-    <div class="modal" style="max-width: 600px; max-height: 85vh; display:flex; flex-direction:column;">
-      <button class="modal-close" id="customer-dashboard-close" aria-label="Close">✕</button>
-      <div class="modal-icon">👤</div>
-      <h2>My Account</h2>
-      <p class="modal-subtitle" id="dashboard-user-info">Logged in as...</p>
-      
-      <div style="flex:1; overflow-y:auto; margin: 20px -20px; padding: 0 20px; border-top: 1px solid var(--border-light); padding-top: 15px;">
-        <h3 style="margin-bottom: 15px;">My Previous Orders</h3>
-        <div id="customer-orders-list">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-      
-      <button class="modal-btn secondary" id="customer-logout-btn" style="margin-top:auto;">Log Out</button>
-    </div>
-  </div>
 
   <!-- ====== ADMIN LOGIN MODAL ====== -->
   <div class="modal-overlay" id="admin-login-modal">
@@ -439,8 +328,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- ====== SCRIPTS ====== -->
-  <!-- ES modules; Supabase SDK + html2canvas are loaded lazily on demand from within js/. -->
+  <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=4.0"></script>
+  <script type="module" src="js/main.js?v=4.1"></script>
 </body>
 </html>

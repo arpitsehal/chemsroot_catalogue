@@ -1,38 +1,28 @@
 # Chems Root Pharmaceutical — B2B Product Catalog
 
-A professional, feature-rich B2B pharmaceutical product catalog and order management system designed for pharmaceutical distributors and PCD franchises.
+A professional, feature-rich B2B pharmaceutical product catalog designed for pharmaceutical distributors and PCD franchises.
 
 ![Chems Root Logo](assets/logo.jpg)
 
 ## 🌟 Key Features
 
-### 🛒 Catalog & Ordering
+### 📖 Catalog
 - **Dynamic Product Grid**: Clean, professional layout with high-quality product cards.
-- **Unit-Based Ordering**: Designed specifically for wholesale—tracks box counts and units instead of retail pricing.
-- **Instant Quantity Update**: Adjust quantities directly from the catalog page without opening the cart.
-- **Image Zoom**: Click on any product image to see a high-resolution zoomed-in view.
-- **Search & Filter**: Powerful search bar combined with category and medical specialty (label) filters.
-
-### 📄 Professional Invoicing
-- **Auto-Generated Invoices**: Creates professional, branded PDF-style receipts upon order completion.
-- **Visual Receipts**: Uses `html2canvas` to generate shareable `.jpg` images of invoices directly in the browser.
-- **WhatsApp Integration**: Share order summaries and invoice details directly to customers via WhatsApp.
-
-### 👤 Customer Dashboard
-- **Order History**: Customers can view all their previous orders in a dedicated dashboard.
-- **Re-Order / Edit**: Click "Edit" on a past order to instantly reload those items into the cart for quick modification or re-ordering.
-- **Secure Phone Login**: Simple, frictionless login using name and mobile number.
+- **Product Details**: Click a product for its composition, packaging, specialty and visual aid.
+- **Image Zoom**: Click the image in the details window to see it larger.
+- **Search & Filter**: Search bar combined with product type, medical specialty and visual aid filters.
+- **Downloadable Catalogue**: Printable product list for customers.
 
 ### 🛠️ Admin Dashboard
 - **Product Management**: Full CRUD (Create, Read, Update, Delete) operations for the entire catalog.
 - **Bulk Upload**: Import hundreds of products instantly using CSV bulk upload.
 - **Category & Label Management**: Create custom categories and medical specialties on the fly.
-- **Order Management**: Track and view all incoming orders from customers.
+- **Order History**: View orders placed before online ordering was removed.
 
 ## 🛠️ Technology Stack
 - **Frontend**: HTML5, Vanilla CSS3 (clean light-pharma design system), Modern JavaScript (ES Modules).
 - **Architecture**: `app.js` was refactored from a single 1,700-line file into focused ES modules under `js/`.
-- **Libraries**: `html2canvas` and `@supabase/supabase-js` are **lazy-loaded on demand** (dynamic `import` from a CDN) so they never block first paint.
+- **Libraries**: `@supabase/supabase-js` is **lazy-loaded on demand** (dynamic `import` from a CDN) so it never blocks first paint.
 - **Storage**: `localStorage` (offline-first), with optional Supabase sync that runs in the background after the page has already rendered.
 - **Design**: Responsive, accessible light UI with smooth transitions and micro-animations.
 
@@ -46,8 +36,6 @@ js/
   dom.js            Cached DOM references
   data.js           Seed products, categories, labels, constants
   catalog.js        Product grid, filters, search
-  cart.js           Cart state + cart panel
-  customer.js       Login, checkout, receipts, dashboard
   admin.js          Admin login, product CRUD, orders, bulk CSV
   exports.js        Printable product / image catalogues
   supabase.js       Lazy Supabase sync layer

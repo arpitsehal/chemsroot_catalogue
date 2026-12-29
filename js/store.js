@@ -57,9 +57,7 @@ export const state = {
   products,
   dynamicCategories,
   dynamicLabels,
-  cart: loadFromStorage("cr_cart", []),
   orders: loadFromStorage("cr_orders", []),
-  currentUser: loadFromStorage("cr_user", null),
 
   // Catalog UI
   searchQuery: "",
@@ -75,10 +73,5 @@ export const state = {
   uploadedImageDataUrl: null,
   uploadedVisualAidDataUrl: null,
 
-  // Order flow
-  loginIntent: null,
-  pendingCartAction: null,
-  lastPlacedOrder: null,
-  editingOrderId: null,
   pendingDeleteId: null,
 };

@@ -3,9 +3,8 @@ import { state, saveToStorage } from "./store.js";
 import { dom } from "./dom.js";
 import { LABEL_COLORS, CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
 import { showToast, formatDate } from "./utils.js";
-import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.5";
-import { updateCartUI } from "./cart.js";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.8";
+import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.6";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.9";
 
 // ── Selected-label chips on the add/edit form ──────────────
 export function renderFormLabels() {
@@ -351,11 +350,8 @@ async function confirmDelete(productId) {
   state.products = state.products.filter((pr) => pr.id !== productId);
   saveToStorage("cr_products", state.products);
 
-  state.cart = state.cart.filter((item) => item.id !== productId);
-  saveToStorage("cr_cart", state.cart);
 
   renderProducts();
-  updateCartUI();
   renderAdminProducts();
   showToast("info", "Product Deleted", p.name);
 }

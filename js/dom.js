@@ -14,42 +14,6 @@ export const dom = {
   productsHeading: $("#products-heading"),
   productCountEl: $("#product-count"),
 
-  // Header user button
-  userBtn: $("#user-btn"),
-  userLabel: $("#user-label"),
-
-  // Cart
-  cartToggle: $("#cart-toggle-btn"),
-  cartOverlay: $("#cart-overlay"),
-  cartPanel: $("#cart-panel"),
-  closeCartBtn: $("#close-cart-btn"),
-  cartItemsEl: $("#cart-items"),
-  cartFooter: $("#cart-footer"),
-  cartBadge: $("#cart-badge"),
-  cartItemCount: $("#cart-item-count"),
-  cartTotal: $("#cart-total"),
-  checkoutBtn: $("#checkout-btn"),
-
-  // Customer login modal
-  customerModal: $("#customer-login-modal"),
-  customerModalClose: $("#customer-modal-close"),
-  phoneInput: $("#phone-input"),
-  customerNameInput: $("#customer-name"),
-  customerLoginBtn: $("#customer-login-btn"),
-  continueShoppingBtn: $("#continue-shopping-btn"),
-  orderConfirmation: $("#order-confirmation"),
-  stepPhone: $("#customer-step-phone"),
-  stepSuccess: $("#customer-step-success"),
-
-  // Dashboard & success actions
-  customerDashboardModal: $("#customer-dashboard-modal"),
-  customerDashboardClose: $("#customer-dashboard-close"),
-  dashboardUserInfo: $("#dashboard-user-info"),
-  customerOrdersList: $("#customer-orders-list"),
-  customerLogoutBtn: $("#customer-logout-btn"),
-  btnSaveReceipt: $("#btn-save-receipt"),
-  btnShareWa: $("#btn-share-wa"),
-
   // Admin login modal
   adminLoginModal: $("#admin-login-modal"),
   adminLoginClose: $("#admin-login-close"),

@@ -93,13 +93,6 @@ export async function fetchOrdersFromRemote() {
   }
 }
 
-export async function upsertOrderRemote(dbOrder) {
-  const client = await getClient();
-  if (!client) return;
-  const { error } = await client.from("orders").upsert([dbOrder]);
-  if (error) console.error("Could not save order to Supabase:", error);
-}
-
 export async function deleteProductRemote(id) {
   const client = await getClient();
   if (!client) return { error: null };
@@ -126,7 +119,7 @@ export async function seedSupabase() {
     if (error) throw error;
     showToast("success", "Success", "Products seeded to database!");
     await fetchProductsFromRemote();
-    const { renderProducts } = await import("./catalog.js?v=3.5");
+    const { renderProducts } = await import("./catalog.js?v=3.6");
     renderProducts();
   } catch (err) {
     showToast("error", "Error", err.message);

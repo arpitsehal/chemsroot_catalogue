@@ -7,38 +7,11 @@ import {
   renderFilterPills,
   renderProducts,
   refreshCatalog,
-  updateUserButton,
   setCardSlide,
   filters,
   clearFilters,
-  sliderToPrice,
-  priceBounds,
-} from "./catalog.js?v=3.5";
-import { openDetails, closeDetails } from "./details.js";
-import { toggleFavourite } from "./favourites.js";
-import {
-  addToCart,
-  removeFromCart,
-  updateQty,
-  setQty,
-  updateCartUI,
-  openCart,
-  closeCart,
-} from "./cart.js";
-import {
-  openCustomerLogin,
-  closeCustomerLogin,
-  validateCustomerForm,
-  customerLogin,
-  placeOrder,
-  openCustomerDashboard,
-  closeCustomerDashboard,
-  editOrder,
-  saveReceiptFor,
-  shareWhatsAppFor,
-  downloadReceiptImage,
-  shareOrderWhatsApp,
-} from "./customer.js?v=1.0";
+} from "./catalog.js?v=3.6";
+import { openDetails, closeDetails } from "./details.js?v=1.1";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -62,8 +35,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.8";
-import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.8";
+} from "./admin.js?v=3.9";
+import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.9";
 
 const debounce = (fn, ms) => {
   let t;
@@ -82,18 +55,11 @@ function closeFilters() {
   document.body.classList.remove("filters-shown");
 }
 
-function pulseCartBadge() {
-  dom.cartBadge.style.transform = "scale(1.3)";
-  setTimeout(() => (dom.cartBadge.style.transform = ""), 200);
-}
-
 async function init() {
   // Paint immediately from local state — never block on the network.
   renderLabelPills();
   renderFilterPills();
   renderProducts();
-  updateCartUI();
-  updateUserButton();
   populateAdminFilters();
   bindEvents();
 
@@ -122,14 +88,6 @@ function bindEvents() {
     const tab = e.target.closest(".view-tab");
     if (tab) showView(tab.dataset.view);
   });
-  $("#favourites-btn").addEventListener("click", () => {
-    showView("favourites");
-    window.scrollTo({ top: 0 });
-  });
-  $("#orders-btn").addEventListener("click", () => {
-    if (state.currentUser) openCustomerDashboard();
-    else openCustomerLogin();
-  });
 
   // ── Sidebar filters ──
   $("#filters").addEventListener("change", (e) => {
@@ -141,35 +99,6 @@ function bindEvents() {
     refreshCatalog();
   });
 
-  // Prices at either end of the range mean "no limit".
-  const setPrice = (min, max) => {
-    const [lo, hi] = priceBounds();
-    filters.minPrice = min > lo ? min : null;
-    filters.maxPrice = max < hi ? max : null;
-    refreshCatalog();
-  };
-  const minRange = $("#price-min-range");
-  const maxRange = $("#price-max-range");
-  const onSlide = debounce(() => setPrice(sliderToPrice(+minRange.value), sliderToPrice(+maxRange.value)), 60);
-  minRange.addEventListener("input", () => {
-    minRange.value = Math.min(+minRange.value, +maxRange.value);
-    onSlide();
-  });
-  maxRange.addEventListener("input", () => {
-    maxRange.value = Math.max(+minRange.value, +maxRange.value);
-    onSlide();
-  });
-  ["#price-min", "#price-max"].forEach((sel) =>
-    $(sel).addEventListener("change", (e) => {
-      const [lo, hi] = priceBounds();
-      const read = (s, fallback) => ($(s).value === "" ? fallback : Math.max(0, +$(s).value));
-      const a = read("#price-min", lo);
-      const b = read("#price-max", hi);
-      e.target.blur(); // lets the box show the tidied value
-      setPrice(Math.min(a, b), Math.max(a, b));
-    })
-  );
-
   $("#filters-clear").addEventListener("click", () => {
     clearFilters();
     refreshCatalog();
@@ -178,8 +107,7 @@ function bindEvents() {
     const chip = e.target.closest(".filter-chip");
     if (!chip) return;
     const { chip: group, value } = chip.dataset;
-    if (group === "price") filters.minPrice = filters.maxPrice = null;
-    else if (group === "visualAid") filters.visualAid = false;
+    if (group === "visualAid") filters.visualAid = false;
     else filters[group].delete(value);
     refreshCatalog();
   });
@@ -228,40 +156,7 @@ function bindEvents() {
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
 
-  // ── Product cards and the details window share these controls ──
-  const onProductClick = (e) => {
-    const product = e.target.closest("[data-product-id]");
-    if (!product) return false;
-    const id = product.dataset.productId;
-    const fav = e.target.closest(".fav-btn");
-    const step = e.target.closest("[data-step]");
-
-    if (fav) {
-      const on = toggleFavourite(id);
-      document.querySelectorAll(`.fav-btn[data-fav="${id}"]`).forEach((b) => {
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      if (filters.view === "favourites") refreshCatalog();
-    } else if (e.target.closest(".add-to-cart-btn")) {
-      addToCart(id, 1);
-      pulseCartBadge();
-    } else if (step) {
-      updateQty(id, +step.dataset.step);
-      pulseCartBadge();
-    } else return false;
-    return true;
-  };
-  const onQtyTyped = (e) => {
-    const stepper = e.target.closest(".card-stepper");
-    if (!stepper) return;
-    // Clearing the box is not a request to remove the item; typing 0 is.
-    const qty = parseInt(e.target.value, 10);
-    if (qty >= 0) setQty(stepper.dataset.id, qty);
-    else e.target.value = state.cart.find((i) => i.id === stepper.dataset.id)?.qty ?? 1;
-  };
-
-  dom.productGrid.addEventListener("change", onQtyTyped);
+  // ── Product cards ──
   dom.productGrid.addEventListener("click", (e) => {
     if (e.target.closest("[data-reset]")) {
       clearFilters();
@@ -269,7 +164,6 @@ function bindEvents() {
       showView("all");
       return;
     }
-    if (onProductClick(e) || e.target.closest(".card-footer")) return;
     const card = e.target.closest(".product-card");
     if (!card) return;
     const image = card.querySelector(".card-image");
@@ -280,10 +174,8 @@ function bindEvents() {
   // ── Product details window ──
   const detailsModal = $("#details-modal");
   $("#details-close").addEventListener("click", closeDetails);
-  detailsModal.addEventListener("change", onQtyTyped);
   detailsModal.addEventListener("click", (e) => {
     if (e.target === detailsModal) return closeDetails();
-    if (onProductClick(e)) return;
     const thumb = e.target.closest("[data-photo]");
     const photo = detailsModal.querySelector(".details-photo");
     if (thumb) photo.src = thumb.dataset.photo;
@@ -342,77 +234,6 @@ function bindEvents() {
     },
     { passive: true }
   );
-
-  // ── Cart panel ──
-  dom.cartToggle.addEventListener("click", openCart);
-  dom.cartOverlay.addEventListener("click", closeCart);
-  dom.closeCartBtn.addEventListener("click", closeCart);
-
-  dom.cartItemsEl.addEventListener("click", (e) => {
-    const qtyBtn = e.target.closest(".qty-btn");
-    const removeBtn = e.target.closest(".remove-item-btn");
-    if (qtyBtn) updateQty(qtyBtn.dataset.id, qtyBtn.dataset.action === "increase" ? 1 : -1);
-    if (removeBtn) {
-      const p = state.products.find((pr) => pr.id === removeBtn.dataset.id);
-      removeFromCart(removeBtn.dataset.id);
-      showToast("info", "Removed", p ? p.name : "Item removed");
-    }
-  });
-
-  // ── Checkout ──
-  dom.checkoutBtn.addEventListener("click", () => {
-    if (state.cart.length === 0) return;
-    closeCart();
-    if (state.currentUser) placeOrder();
-    else setTimeout(() => openCustomerLogin("checkout"), 300);
-  });
-
-  // ── Customer login modal ──
-  dom.customerModalClose.addEventListener("click", closeCustomerLogin);
-  dom.customerModal.addEventListener("click", (e) => {
-    if (e.target === dom.customerModal) closeCustomerLogin();
-  });
-  dom.phoneInput.addEventListener("input", validateCustomerForm);
-  dom.customerNameInput.addEventListener("input", validateCustomerForm);
-  dom.customerLoginBtn.addEventListener("click", customerLogin);
-  dom.continueShoppingBtn.addEventListener("click", closeCustomerLogin);
-
-  // ── Success step actions ──
-  dom.btnSaveReceipt?.addEventListener("click", () => {
-    if (state.lastPlacedOrder) downloadReceiptImage(state.lastPlacedOrder);
-  });
-  dom.btnShareWa?.addEventListener("click", () => {
-    if (state.lastPlacedOrder) shareOrderWhatsApp(state.lastPlacedOrder);
-  });
-
-  // ── Customer dashboard ──
-  dom.customerDashboardClose?.addEventListener("click", closeCustomerDashboard);
-  dom.customerDashboardModal?.addEventListener("click", (e) => {
-    if (e.target === dom.customerDashboardModal) closeCustomerDashboard();
-  });
-  dom.customerLogoutBtn?.addEventListener("click", () => {
-    state.currentUser = null;
-    saveToStorage("cr_user", null);
-    updateUserButton();
-    closeCustomerDashboard();
-    showToast("info", "Logged Out", "You have been securely logged out.");
-  });
-
-  // Dashboard order actions (delegated)
-  dom.customerOrdersList.addEventListener("click", (e) => {
-    const btn = e.target.closest(".order-action-btn");
-    if (!btn) return;
-    const id = btn.dataset.orderId;
-    if (btn.dataset.orderAction === "edit") editOrder(id);
-    else if (btn.dataset.orderAction === "save") saveReceiptFor(id);
-    else if (btn.dataset.orderAction === "share") shareWhatsAppFor(id);
-  });
-
-  // ── User button ──
-  dom.userBtn.addEventListener("click", () => {
-    if (state.currentUser) openCustomerDashboard();
-    else openCustomerLogin();
-  });
 
   // ── Admin entry ──
   dom.adminToggle.addEventListener("click", () => {
@@ -538,10 +359,8 @@ function bindEvents() {
     else if (dom.imageZoomModal.classList.contains("open")) closeZoom();
     else if (detailsModal.classList.contains("open")) closeDetails();
     else if (document.body.classList.contains("filters-shown")) closeFilters();
-    else if (dom.customerModal.classList.contains("open")) closeCustomerLogin();
     else if (dom.adminLoginModal.classList.contains("open")) closeAdminLogin();
     else if (dom.adminPanel.classList.contains("open")) closeAdminPanel();
-    else if (dom.cartPanel.classList.contains("open")) closeCart();
   });
 }
 

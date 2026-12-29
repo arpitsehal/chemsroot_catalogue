@@ -2,7 +2,6 @@
 import { state } from "./store.js";
 import { $ } from "./dom.js";
 import { getBadgeHTML } from "./utils.js";
-import { cartControlHTML, favButtonHTML } from "./catalog.js?v=3.5";
 
 export function openDetails(id, showVisualAid = false) {
   const p = state.products.find((pr) => pr.id === id);
@@ -31,7 +30,6 @@ export function openDetails(id, showVisualAid = false) {
         <div class="card-price"><span class="currency">MRP</span> ₹${p.price.toFixed(2)}</div>
         ${p.description && p.description !== p.composition ? `<p class="details-description">${p.description}</p>` : ""}
         <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-        <div class="details-actions"><div class="card-footer">${cartControlHTML(p.id)}</div>${favButtonHTML(p.id)}</div>
       </div>
     </div>`;
   $("#details-modal").classList.add("open");
