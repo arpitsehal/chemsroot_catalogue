@@ -12,15 +12,12 @@ CREATE TABLE products (
   labels TEXT[] DEFAULT '{}',
   image TEXT,
   badge TEXT,
-  packaging TEXT
+  packaging TEXT,
+  "visualAid" TEXT         -- optional second image; quoted to match the JS key
 );
 
 -- If the products table already exists, add the rate column with:
 --   ALTER TABLE products ADD COLUMN IF NOT EXISTS rate NUMERIC;
-
--- visualAid: optional second product image, shown when a customer swipes
--- left on the product card in the catalog. Quoted to preserve camelCase
--- so it matches the JS object key sent by supabase-js.
 --   ALTER TABLE products ADD COLUMN IF NOT EXISTS "visualAid" TEXT;
 
 -- 2. Create Orders Table
@@ -34,18 +31,8 @@ CREATE TABLE orders (
   status TEXT DEFAULT 'pending'
 );
 
--- 3. Row Level Security (RLS) Policies
--- Allow anyone to read products
+-- 3. Access rules
+-- Locked until you run supabase_admin_security.sql, which lets visitors read
+-- products and gives the admin user full access.
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Enable read access for all users" ON products FOR SELECT USING (true);
-
--- Allow admins to insert/update/delete products (Requires setting up an admin authenticated user)
--- For a purely anon frontend, if you want anyone to have full access (NOT RECOMMENDED for production):
-CREATE POLICY "Enable insert for all" ON products FOR INSERT WITH CHECK (true);
-CREATE POLICY "Enable update for all" ON products FOR UPDATE USING (true);
-CREATE POLICY "Enable delete for all" ON products FOR DELETE USING (true);
-
--- Allow anyone to insert orders
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Enable insert orders for all" ON orders FOR INSERT WITH CHECK (true);
-CREATE POLICY "Enable read orders for all" ON orders FOR SELECT USING (true);
