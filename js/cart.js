@@ -54,6 +54,11 @@ export function updateQty(productId, delta) {
   }
   saveToStorage("cr_cart", state.cart);
   updateCartUI();
+  updateCardCartState(productId);
+}
+
+export function setQty(productId, qty) {
+  updateQty(productId, qty - cartQty(productId));
 }
 
 export function updateCartUI() {
