@@ -168,6 +168,7 @@ function bindEvents() {
     if (menu) toggle.setAttribute("aria-expanded", String(menu.classList.toggle("open")));
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
+  $("#public-image-catalogue-btn").addEventListener("click", downloadImageCatalogue);
 
   // ── Image download buttons (cards, details, zoom) ──
   // Capture phase, so the click doesn't also open or close a window.
