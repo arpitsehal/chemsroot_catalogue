@@ -1,4 +1,4 @@
-/* Small shared helpers: search highlighting, badges, dates, toasts. */
+/* Small shared helpers: search highlighting, badges, toasts. */
 import { state } from "./store.js";
 import { dom } from "./dom.js";
 
@@ -15,17 +15,6 @@ export function highlightMatch(text) {
 export function getBadgeHTML(badge) {
   if (!badge) return "";
   return `<span class="product-badge ${badge.toLowerCase()}">${badge}</span>`;
-}
-
-export function formatDate(iso) {
-  const d = new Date(iso);
-  return d.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 const TOAST_ICONS = { success: "✅", info: "ℹ️", warning: "⚠️", error: "❌" };

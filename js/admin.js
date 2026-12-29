@@ -1,10 +1,10 @@
-/* Admin: login, panel, product CRUD, orders, bulk CSV upload. */
+/* Admin: login, panel, product CRUD, bulk CSV upload. */
 import { state, saveToStorage } from "./store.js";
 import { dom, $ } from "./dom.js";
 import { CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
-import { showToast, formatDate } from "./utils.js";
+import { showToast } from "./utils.js";
 import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.8";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage, fetchOrdersFromRemote } from "./supabase.js?v=3.11";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.12";
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
@@ -60,8 +60,6 @@ export function openAdminPanel() {
   dom.adminPanel.classList.add("open");
   document.body.style.overflow = "hidden";
   switchAdminTab("products");
-  // Orders hold customer details, so they are only loaded here, never for visitors.
-  if (useRemote) fetchOrdersFromRemote().then(renderAdminOrders);
 }
 
 export function closeAdminPanel() {
@@ -70,14 +68,11 @@ export function closeAdminPanel() {
 }
 
 export function switchAdminTab(tab, skipReset) {
-  dom.adminTabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === (tab === "add" ? "products" : tab)));
   dom.adminProductsTab.classList.toggle("active", tab === "products");
-  dom.adminOrdersTab.classList.toggle("active", tab === "orders");
   dom.adminAddTab.classList.toggle("active", tab === "add");
 
   if (tab === "add" && !skipReset) resetAdminForm();
   if (tab === "products") renderAdminProducts();
-  if (tab === "orders") renderAdminOrders();
 }
 
 // ── Filters / selects ──────────────────────────────────────
@@ -150,39 +145,6 @@ export function renderAdminProducts() {
           </div>
         </td>
       </tr>`
-    )
-    .join("");
-}
-
-// ── Orders ─────────────────────────────────────────────────
-export function renderAdminOrders() {
-  // Database rows use snake_case; orders saved in this browser use camelCase.
-  const orders = state.orders
-    .map((o) => ({
-      id: o.orderId ?? o.order_id,
-      placedAt: o.placedAt ?? o.placed_at,
-      boxes: o.totalBoxes ?? o.total_boxes,
-      customer: o.customer || {},
-      items: o.items || [],
-    }))
-    .sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt));
-
-  $("#admin-order-count").textContent = orders.length ? `${orders.length} order${orders.length !== 1 ? "s" : ""}` : "";
-  if (orders.length === 0) {
-    dom.adminOrdersContent.innerHTML = `<div class="admin-card admin-empty"><strong>No past orders</strong>Orders placed before online ordering was removed appear here.</div>`;
-    return;
-  }
-  dom.adminOrdersContent.innerHTML = orders
-    .map(
-      (o) => `
-      <article class="admin-card admin-order">
-        <div class="admin-order-header">
-          <div><strong>${o.customer.name || "Unknown customer"}</strong><span>${o.customer.phone || ""}</span></div>
-          <div class="admin-order-meta">${o.id}<br />${formatDate(o.placedAt)}</div>
-        </div>
-        ${o.items.map((i) => `<div class="admin-order-item"><span>${i.name}</span><span>${i.qty} boxes</span></div>`).join("")}
-        <div class="admin-order-total"><span>Total</span><span>${o.boxes} boxes</span></div>
-      </article>`
     )
     .join("");
 }

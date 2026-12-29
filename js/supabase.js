@@ -78,21 +78,6 @@ export async function fetchProductsFromRemote() {
   }
 }
 
-export async function fetchOrdersFromRemote() {
-  const client = await getClient();
-  if (!client) return;
-  try {
-    const { data, error } = await client.from("orders").select("*");
-    if (error) throw error;
-    if (data) {
-      state.orders = data;
-      saveToStorage("cr_orders", state.orders);
-    }
-  } catch (e) {
-    console.error("Supabase fetch orders error:", e);
-  }
-}
-
 export async function deleteProductRemote(id) {
   const client = await getClient();
   if (!client) return { error: null };

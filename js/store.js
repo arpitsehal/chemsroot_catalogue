@@ -57,7 +57,6 @@ export const state = {
   products,
   dynamicCategories,
   dynamicLabels,
-  orders: loadFromStorage("cr_orders", []),
 
   // Catalog UI
   searchQuery: "",

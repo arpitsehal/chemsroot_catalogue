@@ -18,7 +18,6 @@ A professional, feature-rich B2B pharmaceutical product catalog designed for pha
 - **Product Management**: Full CRUD (Create, Read, Update, Delete) operations for the entire catalog.
 - **Bulk Upload**: Import hundreds of products instantly using CSV bulk upload.
 - **Category & Label Management**: Create custom categories and medical specialties on the fly.
-- **Order History**: View orders placed before online ordering was removed.
 
 ## 🛠️ Technology Stack
 - **Frontend**: HTML5, Vanilla CSS3 (clean light-pharma design system), Modern JavaScript (ES Modules).
@@ -37,7 +36,7 @@ js/
   dom.js            Cached DOM references
   data.js           Seed products, categories, labels, constants
   catalog.js        Product grid, filters, search
-  admin.js          Admin login, product CRUD, orders, bulk CSV
+  admin.js          Admin login, product CRUD, bulk CSV
   download.js       Product photo / visual aid downloads
   exports.js        Printable product / image catalogues
   supabase.js       Lazy Supabase sync layer

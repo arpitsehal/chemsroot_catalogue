@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=4.3" />
+  <link rel="stylesheet" href="index.css?v=4.4" />
 </head>
 <body>
 
@@ -151,10 +151,6 @@
             <div class="brand-sub">Admin<span class="admin-env" id="admin-env" hidden>Staging</span></div>
           </div>
         </div>
-        <nav class="admin-tabs" aria-label="Admin sections">
-          <button class="admin-tab-btn active" data-tab="products">Products</button>
-          <button class="admin-tab-btn" data-tab="orders">Past orders</button>
-        </nav>
         <button class="pill-btn" id="close-admin-btn"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></button>
       </div>
     </header>
@@ -215,14 +211,6 @@
             </table>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Admin Tab: Past orders -->
-    <div class="admin-tab-content" id="admin-orders-tab">
-      <div class="admin-page admin-page-narrow">
-        <div class="admin-title-row"><div class="products-title"><h2>Past orders</h2><span class="product-count" id="admin-order-count"></span></div></div>
-        <div id="admin-orders-content"></div>
       </div>
     </div>
 
@@ -356,6 +344,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=4.3"></script>
+  <script type="module" src="js/main.js?v=4.4"></script>
 </body>
 </html>

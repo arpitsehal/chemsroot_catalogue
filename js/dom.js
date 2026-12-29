@@ -28,11 +28,8 @@ export const dom = {
   closeAdminBtn: $("#close-admin-btn"),
 
   // Admin tabs
-  adminTabBtns: $$(".admin-tab-btn"),
   adminProductsTab: $("#admin-products-tab"),
-  adminOrdersTab: $("#admin-orders-tab"),
   adminAddTab: $("#admin-add-tab"),
-  adminOrdersContent: $("#admin-orders-content"),
 
   // Admin products table
   adminProductSearch: $("#admin-product-search"),

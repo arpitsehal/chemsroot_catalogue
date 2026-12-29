@@ -36,8 +36,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.11";
-import { useRemote, fetchProductsFromRemote, seedSupabase } from "./supabase.js?v=3.11";
+} from "./admin.js?v=3.12";
+import { useRemote, fetchProductsFromRemote, seedSupabase } from "./supabase.js?v=3.12";
 
 const debounce = (fn, ms) => {
   let t;
@@ -266,7 +266,6 @@ function bindEvents() {
   // The panel covers the staging banner, so say it here too.
   $("#admin-env").hidden = window.CR_ENV.name !== "staging";
   dom.closeAdminBtn.addEventListener("click", closeAdminPanel);
-  dom.adminTabBtns.forEach((btn) => btn.addEventListener("click", () => switchAdminTab(btn.dataset.tab)));
 
   $("#admin-add-btn").addEventListener("click", () => switchAdminTab("add"));
 
