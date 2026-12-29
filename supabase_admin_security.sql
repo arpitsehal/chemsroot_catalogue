@@ -54,6 +54,7 @@ BEGIN
     EXECUTE format('DROP POLICY %I ON %I.%I', r.policyname, r.schemaname, r.tablename);
   END LOOP;
 END $$;
+DROP FUNCTION IF EXISTS public.orders_write_only(); -- from supabase_live_hide_orders.sql
 
 -- ── Products: visitors read everything except rate ─────────
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
