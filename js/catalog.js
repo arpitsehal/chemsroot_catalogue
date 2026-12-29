@@ -14,16 +14,8 @@ export const VIEWS = [
   { id: "popular", label: "Popular", test: (p) => p.badge === "Popular" },
 ];
 
-const SORTS = {
-  featured: (a, b) => (b.badge === "New") - (a.badge === "New"),
-  name: (a, b) => a.name.localeCompare(b.name),
-  "price-asc": (a, b) => a.price - b.price,
-  "price-desc": (a, b) => b.price - a.price,
-};
-
 export const filters = {
   view: "all",
-  sort: "featured",
   categories: new Set(),
   labels: new Set(),
   visualAid: false,
@@ -47,8 +39,11 @@ function matches(p, skip) {
   );
 }
 
+/* Matching products, A to Z. */
 export function getFilteredProducts() {
-  return state.products.filter((p) => matches(p)).sort(SORTS[filters.sort]);
+  return state.products
+    .filter((p) => matches(p))
+    .sort((a, b) => a.name.trim().localeCompare(b.name.trim(), "en", { numeric: true, sensitivity: "base" }));
 }
 
 export function activeFilterCount() {

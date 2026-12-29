@@ -111,7 +111,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .view-tabs { display: flex; gap: var(--space-sm); overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
 .view-tabs::-webkit-scrollbar { display: none; }
 .tabs-actions { display: flex; gap: var(--space-sm); flex-shrink: 0; }
-.view-tab, .pill-btn, .sort-select { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #fff; border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.85rem; font-weight: 500; white-space: nowrap; transition: background var(--transition-fast), color var(--transition-fast); }
+.view-tab, .pill-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; background: #fff; border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.85rem; font-weight: 500; white-space: nowrap; transition: background var(--transition-fast), color var(--transition-fast); }
 .view-tab:hover, .pill-btn:hover { background: #E1F4F2; color: var(--brand-teal-dark); }
 .view-tab.active { background: var(--brand-teal-dark); color: #fff; font-weight: 600; }
 .pill-btn .icon { width: 18px; height: 18px; }
@@ -167,8 +167,6 @@ input, select, textarea { font-family: inherit; outline: none; }
 .filters-open { display: none; }
 .filters-open b { color: var(--brand-teal-dark); }
 .filters-open b:empty { display: none; }
-.sort-select { padding-right: 8px; color: #64748B; }
-.sort-select select { min-height: 40px; border: 0; background: none; color: var(--text-primary); font-size: 0.85rem; font-weight: 500; cursor: pointer; }
 
 .active-filters { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
 .active-filters:empty { display: none; }
@@ -540,7 +538,6 @@ input, select, textarea { font-family: inherit; outline: none; }
   .products-header { flex-wrap: wrap; gap: 10px; }
   .products-tools { width: 100%; }
   .products-tools > * { flex: 1; justify-content: center; min-width: 0; }
-  .sort-select select { min-width: 0; flex: 1; }
   .product-card { padding: 6px; }
   .card-image { height: 150px; }
   .card-body { padding: 10px 4px 4px; }

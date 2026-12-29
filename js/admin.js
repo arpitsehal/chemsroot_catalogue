@@ -3,7 +3,7 @@ import { state, saveToStorage } from "./store.js";
 import { dom, $ } from "./dom.js";
 import { CATEGORY_IMAGES } from "./data.js";
 import { showToast } from "./utils.js";
-import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.8";
+import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.9";
 import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage, adminLogin } from "./supabase.js?v=3.14";
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;

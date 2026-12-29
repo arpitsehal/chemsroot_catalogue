@@ -10,7 +10,7 @@ import {
   setCardSlide,
   filters,
   clearFilters,
-} from "./catalog.js?v=3.8";
+} from "./catalog.js?v=3.9";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
@@ -36,7 +36,7 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.15";
+} from "./admin.js?v=3.16";
 import { useRemote, fetchProductsFromRemote, restoreAdmin, adminLogout, onAdminSignedOut } from "./supabase.js?v=3.14";
 
 const debounce = (fn, ms) => {
@@ -134,10 +134,6 @@ function bindEvents() {
     if (group === "visualAid") filters.visualAid = false;
     else filters[group].delete(value);
     refreshCatalog();
-  });
-  $("#sort-select").addEventListener("change", (e) => {
-    filters.sort = e.target.value;
-    renderProducts();
   });
 
   // Phones: the sidebar slides in over the page.
