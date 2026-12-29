@@ -4,8 +4,6 @@
  * persistence is disabled.
  */
 import { state, saveToStorage } from "./store.js";
-import { SEED_PRODUCTS } from "./data.js";
-import { showToast } from "./utils.js";
 
 // Live or staging project, chosen by web address in js/env.js.
 const { supabaseUrl: SUPABASE_URL, supabaseKey: SUPABASE_KEY } = window.CR_ENV;
@@ -88,25 +86,4 @@ export async function upsertProductsRemote(rows) {
   const client = await getClient();
   if (!client) return { error: null };
   return client.from("products").upsert(rows);
-}
-
-export async function seedSupabase() {
-  const client = await getClient();
-  if (!client) {
-    alert("Please configure the Supabase projects in js/env.js first.");
-    return;
-  }
-  if (!confirm("This adds the starter products to the database and overwrites any product with the same ID. Continue?")) return;
-
-  showToast("info", "Seeding", "Uploading products...");
-  try {
-    const { error } = await client.from("products").upsert(SEED_PRODUCTS);
-    if (error) throw error;
-    showToast("success", "Success", "Products seeded to database!");
-    await fetchProductsFromRemote();
-    const { renderProducts } = await import("./catalog.js?v=3.8");
-    renderProducts();
-  } catch (err) {
-    showToast("error", "Error", err.message);
-  }
 }

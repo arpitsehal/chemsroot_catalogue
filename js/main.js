@@ -36,8 +36,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.12";
-import { useRemote, fetchProductsFromRemote, seedSupabase } from "./supabase.js?v=3.12";
+} from "./admin.js?v=3.13";
+import { useRemote, fetchProductsFromRemote } from "./supabase.js?v=3.13";
 
 const debounce = (fn, ms) => {
   let t;
@@ -353,7 +353,6 @@ function bindEvents() {
   const adminBulkUploadBtn = document.getElementById("admin-bulk-upload-btn");
   const adminBulkSampleBtn = document.getElementById("admin-bulk-sample-btn");
   const adminBulkUploadInput = document.getElementById("admin-bulk-upload-input");
-  const adminSeedBtn = document.getElementById("admin-seed-supabase-btn");
 
   adminBulkSampleBtn?.addEventListener("click", downloadSampleCSV);
   if (adminBulkUploadBtn && adminBulkUploadInput) {
@@ -363,7 +362,6 @@ function bindEvents() {
       adminBulkUploadInput.value = "";
     });
   }
-  adminSeedBtn?.addEventListener("click", seedSupabase);
 
   // ── Global keyboard ──
   document.addEventListener("keydown", (e) => {
