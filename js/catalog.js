@@ -10,14 +10,20 @@ const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${nam
 export const VIEWS = [
   { id: "all", label: "All Products", test: () => true },
   { id: "new", label: "New Arrivals", test: (p) => p.badge === "New" },
-  { id: "bestseller", label: "Best Sellers", test: (p) => p.badge === "Bestseller" },
-  { id: "popular", label: "Popular", test: (p) => p.badge === "Popular" },
+  { id: "unique", label: "Unique", test: (p) => labelsOf(p).includes(UNIQUE) },
 ];
+
+/* A specialty in the product data, but shown as a tab instead of a filter. */
+const UNIQUE = "Unique";
+
+/* Product badges offered under "More" in the sidebar. */
+const BADGE_FILTERS = { Bestseller: "Best Sellers", Popular: "Popular" };
 
 export const filters = {
   view: "all",
   categories: new Set(),
   labels: new Set(),
+  badges: new Set(),
   visualAid: false,
 };
 
@@ -30,6 +36,7 @@ function matches(p, skip) {
   if (skip !== "view" && !VIEWS.find((v) => v.id === filters.view).test(p)) return false;
   if (skip !== "categories" && filters.categories.size && !filters.categories.has(p.category)) return false;
   if (skip !== "labels" && filters.labels.size && !labelsOf(p).some((l) => filters.labels.has(l))) return false;
+  if (skip !== "badges" && filters.badges.size && !filters.badges.has(p.badge)) return false;
   if (skip !== "visualAid" && filters.visualAid && !p.visualAid) return false;
 
   const q = state.searchQuery.trim().toLowerCase();
@@ -47,12 +54,13 @@ export function getFilteredProducts() {
 }
 
 export function activeFilterCount() {
-  return filters.categories.size + filters.labels.size + (filters.visualAid ? 1 : 0);
+  return filters.categories.size + filters.labels.size + filters.badges.size + (filters.visualAid ? 1 : 0);
 }
 
 export function clearFilters() {
   filters.categories.clear();
   filters.labels.clear();
+  filters.badges.clear();
   filters.visualAid = false;
 }
 
@@ -66,7 +74,7 @@ const checkHTML = (group, value, text, checked, count) => `
 
 // Options come from the products themselves, so a new type or specialty
 // shows up on its own. Known ones keep their usual order.
-function renderChecks(container, group, known, valuesOf) {
+function renderChecks(container, group, known, valuesOf, textOf = (v) => v) {
   const counts = new Map();
   state.products.forEach((p) => {
     const hit = matches(p, group) ? 1 : 0;
@@ -77,13 +85,13 @@ function renderChecks(container, group, known, valuesOf) {
 
   const focused = container.contains(document.activeElement) ? document.activeElement.value : null;
   container.innerHTML = options
-    .map((v) => checkHTML(group, v, v, filters[group].has(v), counts.get(v)))
+    .map((v) => checkHTML(group, v, textOf(v), filters[group].has(v), counts.get(v)))
     .join("");
   if (focused !== null) [...container.querySelectorAll("input")].find((i) => i.value === focused)?.focus();
 }
 
 export function renderLabelPills() {
-  renderChecks(dom.labelPills, "labels", PRODUCT_LABELS, labelsOf);
+  renderChecks(dom.labelPills, "labels", PRODUCT_LABELS, (p) => labelsOf(p).filter((l) => l !== UNIQUE));
 }
 
 export function renderFilterPills() {
@@ -103,6 +111,7 @@ function renderChips() {
     chips.push(`<button class="filter-chip" data-chip="${group}" data-value="${value}" aria-label="Remove filter ${text}">${text} ${icon("close")}</button>`);
   filters.categories.forEach((c) => add("categories", c, c));
   filters.labels.forEach((l) => add("labels", l, l));
+  filters.badges.forEach((b) => add("badges", b, BADGE_FILTERS[b]));
   if (filters.visualAid) add("visualAid", "", "Has visual aid");
   $("#active-filters").innerHTML = chips.join("");
 }
@@ -147,6 +156,8 @@ export function renderProducts() {
   $("#filters-apply").textContent = `Show ${count}`;
   $("#filters-clear").disabled = active === 0;
   $("#filters-open-count").textContent = active || "";
+  const badges = Object.keys(BADGE_FILTERS);
+  renderChecks($("#badge-filter"), "badges", badges, (p) => badges.filter((b) => b === p.badge), (b) => BADGE_FILTERS[b]);
   $("#visual-aid-filter").innerHTML = checkHTML(
     "visualAid", "", "Has visual aid", filters.visualAid,
     state.products.filter((p) => p.visualAid && matches(p, "visualAid")).length

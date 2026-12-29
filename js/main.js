@@ -10,7 +10,7 @@ import {
   setCardSlide,
   filters,
   clearFilters,
-} from "./catalog.js?v=3.9";
+} from "./catalog.js?v=3.10";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
@@ -36,7 +36,7 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.16";
+} from "./admin.js?v=3.17";
 import { useRemote, fetchProductsFromRemote, restoreAdmin, adminLogout, onAdminSignedOut } from "./supabase.js?v=3.14";
 
 const debounce = (fn, ms) => {
