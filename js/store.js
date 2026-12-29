@@ -62,8 +62,6 @@ export const state = {
   currentUser: loadFromStorage("cr_user", null),
 
   // Catalog UI
-  currentCategory: "All",
-  currentLabel: "All",
   searchQuery: "",
 
   // Session

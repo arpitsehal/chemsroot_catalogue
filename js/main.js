@@ -1,16 +1,29 @@
 /* Application entry point: bootstraps render, wires all events. */
 import { state, saveToStorage } from "./store.js";
-import { dom } from "./dom.js";
+import { dom, $ } from "./dom.js";
 import { showToast } from "./utils.js";
-import { renderLabelPills, renderFilterPills, renderProducts, updateUserButton, setCardSlide } from "./catalog.js?v=3.5";
+import {
+  renderLabelPills,
+  renderFilterPills,
+  renderProducts,
+  refreshCatalog,
+  updateUserButton,
+  setCardSlide,
+  filters,
+  clearFilters,
+  sliderToPrice,
+  priceBounds,
+} from "./catalog.js?v=3.5";
+import { openDetails, closeDetails } from "./details.js";
+import { toggleFavourite } from "./favourites.js";
 import {
   addToCart,
   removeFromCart,
   updateQty,
+  setQty,
   updateCartUI,
   openCart,
   closeCart,
-  isInCart,
 } from "./cart.js";
 import {
   openCustomerLogin,
@@ -65,6 +78,10 @@ function closeCatalogueDropdown() {
   dom.catalogueDropdownBtn?.setAttribute("aria-expanded", "false");
 }
 
+function closeFilters() {
+  document.body.classList.remove("filters-shown");
+}
+
 function pulseCartBadge() {
   dom.cartBadge.style.transform = "scale(1.3)";
   setTimeout(() => (dom.cartBadge.style.transform = ""), 200);
@@ -96,30 +113,96 @@ async function init() {
 }
 
 function bindEvents() {
-  // ── Catalog: label filters ──
-  dom.labelPills.addEventListener("click", (e) => {
-    const pill = e.target.closest(".label-pill");
-    if (!pill) return;
-    state.currentLabel = pill.dataset.label;
-    renderLabelPills();
+  // ── Quick tabs ──
+  const showView = (view) => {
+    filters.view = view;
+    refreshCatalog();
+  };
+  $("#view-tabs").addEventListener("click", (e) => {
+    const tab = e.target.closest(".view-tab");
+    if (tab) showView(tab.dataset.view);
+  });
+  $("#favourites-btn").addEventListener("click", () => {
+    showView("favourites");
+    window.scrollTo({ top: 0 });
+  });
+  $("#orders-btn").addEventListener("click", () => {
+    if (state.currentUser) openCustomerDashboard();
+    else openCustomerLogin();
+  });
+
+  // ── Sidebar filters ──
+  $("#filters").addEventListener("change", (e) => {
+    const { group } = e.target.dataset;
+    if (!group) return;
+    if (group === "visualAid") filters.visualAid = e.target.checked;
+    else if (e.target.checked) filters[group].add(e.target.value);
+    else filters[group].delete(e.target.value);
+    refreshCatalog();
+  });
+
+  // Prices at either end of the range mean "no limit".
+  const setPrice = (min, max) => {
+    const [lo, hi] = priceBounds();
+    filters.minPrice = min > lo ? min : null;
+    filters.maxPrice = max < hi ? max : null;
+    refreshCatalog();
+  };
+  const minRange = $("#price-min-range");
+  const maxRange = $("#price-max-range");
+  const onSlide = debounce(() => setPrice(sliderToPrice(+minRange.value), sliderToPrice(+maxRange.value)), 60);
+  minRange.addEventListener("input", () => {
+    minRange.value = Math.min(+minRange.value, +maxRange.value);
+    onSlide();
+  });
+  maxRange.addEventListener("input", () => {
+    maxRange.value = Math.max(+minRange.value, +maxRange.value);
+    onSlide();
+  });
+  ["#price-min", "#price-max"].forEach((sel) =>
+    $(sel).addEventListener("change", (e) => {
+      const [lo, hi] = priceBounds();
+      const read = (s, fallback) => ($(s).value === "" ? fallback : Math.max(0, +$(s).value));
+      const a = read("#price-min", lo);
+      const b = read("#price-max", hi);
+      e.target.blur(); // lets the box show the tidied value
+      setPrice(Math.min(a, b), Math.max(a, b));
+    })
+  );
+
+  $("#filters-clear").addEventListener("click", () => {
+    clearFilters();
+    refreshCatalog();
+  });
+  $("#active-filters").addEventListener("click", (e) => {
+    const chip = e.target.closest(".filter-chip");
+    if (!chip) return;
+    const { chip: group, value } = chip.dataset;
+    if (group === "price") filters.minPrice = filters.maxPrice = null;
+    else if (group === "visualAid") filters.visualAid = false;
+    else filters[group].delete(value);
+    refreshCatalog();
+  });
+  $("#sort-select").addEventListener("change", (e) => {
+    filters.sort = e.target.value;
     renderProducts();
   });
 
-  // ── Catalog: category filters ──
-  dom.filterPills.addEventListener("click", (e) => {
-    const pill = e.target.closest(".filter-pill");
-    if (!pill) return;
-    state.currentCategory = pill.dataset.category;
-    renderFilterPills();
-    renderProducts();
+  // Phones: the sidebar slides in over the page.
+  $("#filters-open").addEventListener("click", () => {
+    document.body.classList.add("filters-shown");
+    $("#filters-close").focus();
   });
+  ["#filters-close", "#filters-overlay", "#filters-apply"].forEach((sel) =>
+    $(sel).addEventListener("click", closeFilters)
+  );
 
   // ── Catalog: search (debounced) ──
   dom.searchInput.addEventListener(
     "input",
     debounce(() => {
       state.searchQuery = dom.searchInput.value;
-      renderProducts();
+      refreshCatalog();
     }, 200)
   );
 
@@ -145,46 +228,80 @@ function bindEvents() {
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
 
-  // ── Catalog: add to cart / update qty ──
-  dom.productGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest(".add-to-cart-btn");
-    if (!btn) return;
-    const id = btn.dataset.id;
-    const input = document.getElementById(`qty-${id}`);
-    const newQty = input ? parseInt(input.value) || 1 : 1;
+  // ── Product cards and the details window share these controls ──
+  const onProductClick = (e) => {
+    const product = e.target.closest("[data-product-id]");
+    if (!product) return false;
+    const id = product.dataset.productId;
+    const fav = e.target.closest(".fav-btn");
+    const step = e.target.closest("[data-step]");
 
-    if (isInCart(id)) {
-      const existing = state.cart.find((item) => item.id === id);
-      if (existing) {
-        existing.qty = newQty;
-        saveToStorage("cr_cart", state.cart);
-        updateCartUI();
-        showToast("success", "Cart Updated", `Updated to ${newQty} box(es)`);
-        pulseCartBadge();
-      }
-    } else {
-      addToCart(id, newQty);
+    if (fav) {
+      const on = toggleFavourite(id);
+      document.querySelectorAll(`.fav-btn[data-fav="${id}"]`).forEach((b) => {
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      if (filters.view === "favourites") refreshCatalog();
+    } else if (e.target.closest(".add-to-cart-btn")) {
+      addToCart(id, 1);
       pulseCartBadge();
-    }
-  });
+    } else if (step) {
+      updateQty(id, +step.dataset.step);
+      pulseCartBadge();
+    } else return false;
+    return true;
+  };
+  const onQtyTyped = (e) => {
+    const stepper = e.target.closest(".card-stepper");
+    if (!stepper) return;
+    // Clearing the box is not a request to remove the item; typing 0 is.
+    const qty = parseInt(e.target.value, 10);
+    if (qty >= 0) setQty(stepper.dataset.id, qty);
+    else e.target.value = state.cart.find((i) => i.id === stepper.dataset.id)?.qty ?? 1;
+  };
 
-  // ── Catalog: image zoom ──
+  dom.productGrid.addEventListener("change", onQtyTyped);
   dom.productGrid.addEventListener("click", (e) => {
-    if (e.target.tagName === "IMG" && e.target.closest(".card-image")) {
-      dom.imageZoomContent.src = e.target.src;
+    if (e.target.closest("[data-reset]")) {
+      clearFilters();
+      dom.searchInput.value = state.searchQuery = "";
+      showView("all");
+      return;
+    }
+    if (onProductClick(e) || e.target.closest(".card-footer")) return;
+    const card = e.target.closest(".product-card");
+    if (!card) return;
+    const image = card.querySelector(".card-image");
+    if (e.target.closest(".visual-aid-btn")) setCardSlide(image, image.dataset.slide === "1" ? 0 : 1);
+    else openDetails(card.dataset.productId, image.dataset.slide === "1");
+  });
+
+  // ── Product details window ──
+  const detailsModal = $("#details-modal");
+  $("#details-close").addEventListener("click", closeDetails);
+  detailsModal.addEventListener("change", onQtyTyped);
+  detailsModal.addEventListener("click", (e) => {
+    if (e.target === detailsModal) return closeDetails();
+    if (onProductClick(e)) return;
+    const thumb = e.target.closest("[data-photo]");
+    const photo = detailsModal.querySelector(".details-photo");
+    if (thumb) photo.src = thumb.dataset.photo;
+    else if (e.target === photo) {
+      dom.imageZoomContent.src = photo.src;
       dom.imageZoomModal.classList.add("open");
-      document.body.style.overflow = "hidden";
     }
   });
 
+  // ── Image zoom ──
+  const closeZoom = () => {
+    dom.imageZoomModal.classList.remove("open");
+    setTimeout(() => {
+      if (!dom.imageZoomModal.classList.contains("open")) dom.imageZoomContent.src = "";
+    }, 200);
+  };
   dom.imageZoomModal.addEventListener("click", (e) => {
-    if (e.target === dom.imageZoomModal || e.target === dom.imageZoomClose) {
-      dom.imageZoomModal.classList.remove("open");
-      document.body.style.overflow = "";
-      setTimeout(() => {
-        if (!dom.imageZoomModal.classList.contains("open")) dom.imageZoomContent.src = "";
-      }, 200);
-    }
+    if (e.target === dom.imageZoomModal || e.target === dom.imageZoomClose) closeZoom();
   });
 
   // ── Catalog: swipe left on a card image to reveal its visual aid ──
@@ -418,10 +535,10 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (dom.catalogueDropdown?.classList.contains("open")) closeCatalogueDropdown();
-    else if (dom.imageZoomModal.classList.contains("open")) {
-      dom.imageZoomModal.classList.remove("open");
-      document.body.style.overflow = "";
-    } else if (dom.customerModal.classList.contains("open")) closeCustomerLogin();
+    else if (dom.imageZoomModal.classList.contains("open")) closeZoom();
+    else if (detailsModal.classList.contains("open")) closeDetails();
+    else if (document.body.classList.contains("filters-shown")) closeFilters();
+    else if (dom.customerModal.classList.contains("open")) closeCustomerLogin();
     else if (dom.adminLoginModal.classList.contains("open")) closeAdminLogin();
     else if (dom.adminPanel.classList.contains("open")) closeAdminPanel();
     else if (dom.cartPanel.classList.contains("open")) closeCart();

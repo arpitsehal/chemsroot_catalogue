@@ -7,9 +7,23 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more. Place your order online." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=3.3" />
+  <link rel="stylesheet" href="index.css?v=4.0" />
 </head>
 <body>
+
+  <!-- ====== ICONS ====== -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.300a4.800 4.800 0 0 1 8.500 3c0 6.300-8.500 11.200-8.500 11.200Z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Zm0 9 8-4.500M12 12v9m0-9L4 7.500"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 11h10.100L20 7.500H6.200"/><circle cx="9" cy="19.500" r="1.300"/><circle cx="16.500" cy="19.500" r="1.300"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.500-4 4.500 4.500 4.500-4.500M4.500 20h15"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.300"/><circle cx="8.500" cy="17" r="2.300"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4 3.500 3 3-2.500 5 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
 
   <!-- ====== HEADER ====== -->
   <header class="site-header" id="site-header">
@@ -23,69 +37,103 @@
       </div>
 
       <div class="search-bar">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="search-input" placeholder="Search products, composition, category..." autocomplete="off" />
+        <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+        <input type="search" id="search-input" placeholder="Search by name, composition or specialty" aria-label="Search products" autocomplete="off" />
       </div>
 
-      <div class="header-actions">
-        <button class="cart-btn" id="cart-toggle-btn" aria-label="Open cart">
-          <span class="cart-icon">🛒</span>
-          <span class="cart-btn-label">Cart</span>
-          <span class="cart-badge" id="cart-badge">0</span>
+      <!-- Header options: copy a button to add a new one -->
+      <nav class="header-actions" aria-label="Account and cart">
+        <button class="header-btn" id="favourites-btn"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>Favourites</span></button>
+        <button class="header-btn" id="orders-btn"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>Orders</span></button>
+        <button class="header-btn" id="cart-toggle-btn">
+          <span class="header-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span class="cart-badge" id="cart-badge">0</span></span><span>Cart</span>
         </button>
-        <button class="user-btn" id="user-btn" aria-label="User account">
-          <span class="user-icon">👤</span>
-          <span class="user-btn-label" id="user-label">Login</span>
-        </button>
-      </div>
+        <button class="header-btn user-btn" id="user-btn"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span id="user-label">Login</span></button>
+      </nav>
     </div>
   </header>
 
-  <!-- ====== HERO ====== -->
-  <section class="hero" id="hero">
-    <div class="hero-content">
-      <h1>Your Trusted Pharmaceutical Partner</h1>
-      <p>Browse our complete product catalog. Select what you need, add to cart, and place your order — it's that simple.</p>
-    </div>
-  </section>
-
-  <!-- ====== LABEL FILTERS (Medical Specialties) ====== -->
-  <section class="label-section" id="label-section">
-    <div class="section-label-title container">
-      <span class="section-tag">🏷️ Medical Specialties</span>
-    </div>
-    <div class="label-pills" id="label-pills">
-      <!-- Rendered by JS -->
-    </div>
-  </section>
-
-  <!-- ====== CATEGORY FILTERS ====== -->
-  <section class="filter-section" id="filter-section">
-    <div class="section-label-title container">
-      <span class="section-tag">📦 Product Type</span>
-    </div>
-    <div class="filter-pills" id="filter-pills">
-      <!-- Rendered by JS -->
-    </div>
-  </section>
-
-  <!-- ====== PRODUCTS ====== -->
-  <section class="products-section" id="products-section">
-    <div class="products-header">
-      <div class="products-header-titles">
-        <h2 id="products-heading">All Products</h2>
-        <span class="product-count" id="product-count">20 products</span>
-      </div>
-      <div class="catalogue-actions">
-        <button class="catalogue-btn" id="public-download-catalogue-btn" title="Download the full product & price list">
-          <span>📄</span> Download Catalogue
-        </button>
+  <main class="page">
+    <!-- ====== QUICK TABS ====== -->
+    <div class="tabs-row">
+      <div class="view-tabs" id="view-tabs"><!-- Rendered by JS from VIEWS in catalog.js --></div>
+      <div class="tabs-actions">
+        <button class="pill-btn" id="public-download-catalogue-btn" title="Download the full product and price list"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download Catalogue</span></button>
+        <button class="pill-btn" id="admin-toggle-btn"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>Admin</span></button>
       </div>
     </div>
-    <div class="product-grid" id="product-grid">
-      <!-- Rendered by JS -->
+
+    <div class="catalog-layout">
+      <!-- ====== FILTERS ====== -->
+      <div class="filters-overlay" id="filters-overlay"></div>
+      <aside class="filters" id="filters" aria-label="Filters">
+        <div class="filters-head">
+          <span>Filters</span>
+          <button class="filters-close" id="filters-close" aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+        <div class="filters-scroll">
+          <fieldset class="filter-group">
+            <legend>Price range (MRP)</legend>
+            <div class="price-slider" id="price-slider">
+              <input type="range" id="price-min-range" min="0" max="100" aria-label="Lowest price" />
+              <input type="range" id="price-max-range" min="0" max="100" aria-label="Highest price" />
+            </div>
+            <div class="price-inputs">
+              <label>₹<input type="number" id="price-min" min="0" aria-label="Lowest price in rupees" /></label>
+              <label>₹<input type="number" id="price-max" min="0" aria-label="Highest price in rupees" /></label>
+            </div>
+          </fieldset>
+          <fieldset class="filter-group">
+            <legend>Product type</legend>
+            <div id="filter-pills"><!-- Rendered by JS --></div>
+          </fieldset>
+          <fieldset class="filter-group">
+            <legend>Medical specialty</legend>
+            <div id="label-pills"><!-- Rendered by JS --></div>
+          </fieldset>
+          <fieldset class="filter-group">
+            <legend>More</legend>
+            <div id="visual-aid-filter"><!-- Rendered by JS --></div>
+          </fieldset>
+        </div>
+        <div class="filters-foot">
+          <button class="btn-solid" id="filters-apply">Show products</button>
+          <button class="btn-outline" id="filters-clear" disabled>Clear all filters</button>
+        </div>
+      </aside>
+
+      <!-- ====== PRODUCTS ====== -->
+      <section class="products-section" id="products-section">
+        <div class="products-header">
+          <div class="products-title">
+            <h1 id="products-heading">All Products</h1>
+            <span class="product-count" id="product-count" aria-live="polite"></span>
+          </div>
+          <div class="products-tools">
+            <button class="pill-btn filters-open" id="filters-open"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg><span>Filters</span><b id="filters-open-count"></b></button>
+            <label class="sort-select">Sort:
+              <select id="sort-select">
+                <option value="featured">Featured</option>
+                <option value="name">Name, A to Z</option>
+                <option value="price-asc">Price, low to high</option>
+                <option value="price-desc">Price, high to low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="product-grid" id="product-grid"><!-- Rendered by JS --></div>
+      </section>
     </div>
-  </section>
+  </main>
+
+  <!-- ====== PRODUCT DETAILS ====== -->
+  <div class="modal-overlay" id="details-modal" role="dialog" aria-modal="true" aria-label="Product details">
+    <div class="modal details-dialog">
+      <button class="modal-close" id="details-close" aria-label="Close">✕</button>
+      <div id="details-content"></div>
+    </div>
+  </div>
 
   <!-- ====== PRINTABLE CATALOGUE (Hidden) ====== -->
   <div id="printable-catalogue" style="display:none;"></div>
@@ -367,14 +415,6 @@
     </div>
   </div>
 
-  <!-- ====== BOTTOM BAR ====== -->
-  <div class="bottom-bar" id="bottom-bar">
-    <button class="admin-toggle" id="admin-toggle-btn">
-      <span>🔐</span>
-      <span>Admin</span>
-    </button>
-  </div>
-
   <!-- ====== FOOTER ====== -->
   <footer class="site-footer">
     <div class="footer-inner">
@@ -401,6 +441,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK + html2canvas are loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=3.9"></script>
+  <script type="module" src="js/main.js?v=4.0"></script>
 </body>
 </html>
