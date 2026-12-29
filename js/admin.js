@@ -565,7 +565,8 @@ export function handleBulkUpload(file) {
         const idx = state.products.findIndex((p) => p.id === newP.id);
         if (idx >= 0) {
           if (state.products[idx].image && !state.products[idx].image.startsWith("assets/")) newP.image = state.products[idx].image;
-          state.products[idx] = newP;
+          // Keep what the CSV has no column for, such as rate and visual aid.
+          state.products[idx] = { ...state.products[idx], ...newP };
           updated++;
         } else {
           state.products.push(newP);
