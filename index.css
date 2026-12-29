@@ -185,6 +185,13 @@ input, select, textarea { font-family: inherit; outline: none; }
 .product-badge.popular { background: var(--brand-charcoal); }
 .card-media .product-badge { position: absolute; top: 10px; left: 10px; }
 
+.card-download { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.94); color: var(--text-secondary); transition: color var(--transition-fast); }
+.card-download:hover { color: var(--brand-teal-dark); }
+.card-download .icon { width: 17px; height: 17px; }
+[data-download]:disabled { opacity: 0.5; cursor: wait; }
+.details-photo-wrap { position: relative; }
+.image-download { position: absolute; top: 10px; right: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+#image-zoom-modal .image-download { top: 12px; right: 60px; }
 .visual-aid-btn { position: absolute; bottom: 8px; right: 8px; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.94); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
 .visual-aid-btn:hover, .visual-aid-btn[aria-pressed="true"] { color: var(--brand-teal-dark); }
 .visual-aid-btn .icon { width: 15px; height: 15px; }

@@ -11,6 +11,7 @@ A professional, feature-rich B2B pharmaceutical product catalog designed for pha
 - **Product Details**: Click a product for its composition, packaging, specialty and visual aid.
 - **Image Zoom**: Click the image in the details window to see it larger.
 - **Search & Filter**: Search bar combined with product type, medical specialty and visual aid filters.
+- **Image Downloads**: Save any product photo or visual aid in one click.
 - **Downloadable Catalogue**: Printable product list for customers.
 
 ### 🛠️ Admin Dashboard
@@ -37,6 +38,7 @@ js/
   data.js           Seed products, categories, labels, constants
   catalog.js        Product grid, filters, search
   admin.js          Admin login, product CRUD, orders, bulk CSV
+  download.js       Product photo / visual aid downloads
   exports.js        Printable product / image catalogues
   supabase.js       Lazy Supabase sync layer
   utils.js          Toasts, dates, search highlighting

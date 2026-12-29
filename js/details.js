@@ -17,7 +17,10 @@ export function openDetails(id, showVisualAid = false) {
   $("#details-content").innerHTML = `
     <div class="details" data-product-id="${p.id}">
       <div class="details-media">
+        <div class="details-photo-wrap">
         <img class="details-photo" src="${showVisualAid && p.visualAid ? p.visualAid : p.image}" alt="${p.name}" title="Click to zoom" />
+        <button class="pill-btn image-download" data-download><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download</span></button>
+        </div>
         ${p.visualAid ? `
         <div class="details-thumbs">
           <button data-photo="${p.image}" aria-label="Product photo"><img src="${p.image}" alt="" /></button>

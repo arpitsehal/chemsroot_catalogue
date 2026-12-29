@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=4.1" />
+  <link rel="stylesheet" href="index.css?v=4.2" />
 </head>
 <body>
 
@@ -321,6 +321,7 @@
   <!-- ====== IMAGE ZOOM MODAL ====== -->
   <div class="modal-overlay" id="image-zoom-modal" style="z-index: 3000; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center;">
     <button class="modal-close" id="image-zoom-close" aria-label="Close" style="color: #fff; background: rgba(0,0,0,0.5);">✕</button>
+    <button class="pill-btn image-download" data-download><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download</span></button>
     <img id="image-zoom-content" src="" alt="Zoomed Product" style="max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.2s ease-out;" />
   </div>
 
@@ -330,6 +331,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=4.1"></script>
+  <script type="module" src="js/main.js?v=4.2"></script>
 </body>
 </html>

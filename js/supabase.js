@@ -119,7 +119,7 @@ export async function seedSupabase() {
     if (error) throw error;
     showToast("success", "Success", "Products seeded to database!");
     await fetchProductsFromRemote();
-    const { renderProducts } = await import("./catalog.js?v=3.6");
+    const { renderProducts } = await import("./catalog.js?v=3.7");
     renderProducts();
   } catch (err) {
     showToast("error", "Error", err.message);

@@ -10,8 +10,9 @@ import {
   setCardSlide,
   filters,
   clearFilters,
-} from "./catalog.js?v=3.6";
-import { openDetails, closeDetails } from "./details.js?v=1.1";
+} from "./catalog.js?v=3.7";
+import { openDetails, closeDetails } from "./details.js?v=1.2";
+import { downloadShownImage } from "./download.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -35,8 +36,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.9";
-import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.9";
+} from "./admin.js?v=3.10";
+import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.10";
 
 const debounce = (fn, ms) => {
   let t;
@@ -156,6 +157,19 @@ function bindEvents() {
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
 
+  // ── Image download buttons (cards, details, zoom) ──
+  // Capture phase, so the click doesn't also open or close a window.
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("[data-download]");
+      if (!btn) return;
+      e.stopPropagation();
+      downloadShownImage(btn);
+    },
+    true
+  );
+
   // ── Product cards ──
   dom.productGrid.addEventListener("click", (e) => {
     if (e.target.closest("[data-reset]")) {
@@ -180,7 +194,8 @@ function bindEvents() {
     const photo = detailsModal.querySelector(".details-photo");
     if (thumb) photo.src = thumb.dataset.photo;
     else if (e.target === photo) {
-      dom.imageZoomContent.src = photo.src;
+      dom.imageZoomModal.dataset.productId = photo.closest("[data-product-id]").dataset.productId;
+      dom.imageZoomContent.src = photo.getAttribute("src");
       dom.imageZoomModal.classList.add("open");
     }
   });

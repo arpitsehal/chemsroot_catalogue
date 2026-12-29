@@ -127,6 +127,7 @@ function cardHTML(p) {
       <div class="card-media">
         <div class="card-image${p.visualAid ? " has-visual-aid" : ""}" data-slide="0">${imageHTML}</div>
         ${getBadgeHTML(p.badge)}
+        <button class="card-download" data-download aria-label="Download image of ${p.name}" title="Download image">${icon("download")}</button>
         ${p.visualAid ? `<button class="visual-aid-btn" aria-pressed="false">${icon("image")}<span>Visual aid</span></button>` : ""}
       </div>
       <div class="card-body">
