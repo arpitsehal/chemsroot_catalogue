@@ -123,6 +123,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/env.js?v=1.0"></script>
 </head>
 <body>
 
@@ -157,8 +158,7 @@
 
 <script>
   // Supabase Configuration
-  const SUPABASE_URL = 'https://ernnvnruesxnroquvede.supabase.co'; 
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVybm52bnJ1ZXN4bnJvcXV2ZWRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzc2OTYsImV4cCI6MjA5MjYxMzY5Nn0.4wMpVSUPgihN3HwBvNvEk-SOSWFfEhj9Tb0mkeM7qXg';
+  const { supabaseUrl: SUPABASE_URL, supabaseKey: SUPABASE_KEY } = window.CR_ENV; // js/env.js
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // Default image map by category (copied from app.js)

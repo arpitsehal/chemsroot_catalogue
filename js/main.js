@@ -25,7 +25,7 @@ import {
   shareWhatsAppFor,
   downloadReceiptImage,
   shareOrderWhatsApp,
-} from "./customer.js";
+} from "./customer.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -49,8 +49,8 @@ import {
   removeVisualAid,
   downloadSampleCSV,
   handleBulkUpload,
-} from "./admin.js?v=3.7";
-import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.7";
+} from "./admin.js?v=3.8";
+import { useRemote, fetchProductsFromRemote, fetchOrdersFromRemote, seedSupabase } from "./supabase.js?v=3.8";
 
 const debounce = (fn, ms) => {
   let t;

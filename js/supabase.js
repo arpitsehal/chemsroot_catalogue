@@ -7,9 +7,8 @@ import { state, saveToStorage } from "./store.js";
 import { SEED_PRODUCTS } from "./data.js";
 import { showToast } from "./utils.js";
 
-const SUPABASE_URL = "https://ernnvnruesxnroquvede.supabase.co";
-const SUPABASE_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVybm52bnJ1ZXN4bnJvcXV2ZWRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzc2OTYsImV4cCI6MjA5MjYxMzY5Nn0.4wMpVSUPgihN3HwBvNvEk-SOSWFfEhj9Tb0mkeM7qXg";
+// Live or staging project, chosen by web address in js/env.js.
+const { supabaseUrl: SUPABASE_URL, supabaseKey: SUPABASE_KEY } = window.CR_ENV;
 
 export const useRemote = SUPABASE_URL !== "YOUR_SUPABASE_URL_HERE";
 
@@ -116,7 +115,7 @@ export async function upsertProductsRemote(rows) {
 export async function seedSupabase() {
   const client = await getClient();
   if (!client) {
-    alert("Please configure SUPABASE_URL and SUPABASE_KEY in js/supabase.js first.");
+    alert("Please configure the Supabase projects in js/env.js first.");
     return;
   }
   if (!confirm("This will upload SEED_PRODUCTS to the Supabase database. Are you sure?")) return;

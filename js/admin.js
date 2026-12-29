@@ -5,7 +5,7 @@ import { LABEL_COLORS, CATEGORY_IMAGES, ADMIN_CREDENTIALS } from "./data.js";
 import { showToast, formatDate } from "./utils.js";
 import { renderProducts, renderLabelPills, renderFilterPills } from "./catalog.js?v=3.5";
 import { updateCartUI } from "./cart.js";
-import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.7";
+import { useRemote, deleteProductRemote, upsertProductsRemote, uploadProductImageToStorage } from "./supabase.js?v=3.8";
 
 // ── Selected-label chips on the add/edit form ──────────────
 export function renderFormLabels() {
