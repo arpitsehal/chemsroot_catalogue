@@ -51,6 +51,22 @@ const PRINT_CSS = `
   .img-cat-item .ic-sno { color: #008075; }
   .img-cat-item .ic-comp { font-size: 0.7rem; font-style: italic; color: #4b5563; line-height: 1.35; margin-top: 3px; }
   @page { margin: 1.5cm; size: A4; }
+
+  /* Image catalogue: one product per page. The height is a little less than
+     an A4 page inside its margins, so a page never spills onto the next. */
+  .photo-page { display: flex; flex-direction: column; height: 245mm; max-width: 1000px; margin: 0 auto; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  .photo-page + .photo-page { break-before: page; page-break-before: always; }
+  .photo-page-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 3px solid #00A99D; text-align: left; }
+  .photo-page-head img { height: 44px; border-radius: 6px; }
+  .photo-page-head strong { flex: 1; font-size: 1.05rem; color: #008075; }
+  .photo-page-head span { font-size: 0.85rem; font-weight: 700; color: #4b5563; }
+  .photo-page-photo { flex: 1; min-height: 0; padding: 20px 0; }
+  .photo-page-photo img { width: 100%; height: 100%; object-fit: contain; }
+  .photo-page-name { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+  .photo-page-comp { margin-top: 8px; font-size: 1rem; line-height: 1.4; color: #4b5563; }
+  .photo-page-no { margin-top: 12px; font-size: 0.75rem; color: #6b7280; }
+  @media print { body.photo-pages { padding: 0; } }
+  @media screen { .photo-page + .photo-page { margin-top: 48px; } }
 `;
 
 /* Absolute logo URL so it resolves inside the new window too. */
@@ -61,7 +77,7 @@ function logoURL() {
 /* Open a print window with the given catalogue HTML and trigger print
    once it has loaded. window.open is called synchronously from the
    click handler so pop-up blockers allow it. */
-function openPrintWindow(title, bodyHTML) {
+function openPrintWindow(title, bodyHTML, bodyClass = "") {
   const win = window.open("", "_blank");
   if (!win) {
     showToast("error", "Pop-up Blocked", "Please allow pop-ups for this site to download the catalogue.");
@@ -71,7 +87,7 @@ function openPrintWindow(title, bodyHTML) {
   win.document.write(
     `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
       `<title>${title}</title><style>${PRINT_CSS}</style></head>` +
-      `<body>${bodyHTML}</body></html>`
+      `<body class="${bodyClass}">${bodyHTML}</body></html>`
   );
   win.document.close();
   win.focus();
@@ -190,8 +206,17 @@ const SPECIALTY_ORDER = [
   "Orthopedic", "Dermatology", "Pediatric", "Gastroenterology",
 ];
 
-/* Max images per printed A4 page (2 columns × 4 rows). */
+/* Max visual aids per printed A4 page (2 columns × 4 rows). */
 const IMAGES_PER_PAGE = 8;
+
+function bySpecialty(a, b) {
+  const ia = SPECIALTY_ORDER.indexOf(a);
+  const ib = SPECIALTY_ORDER.indexOf(b);
+  if (ia !== -1 && ib !== -1) return ia - ib;
+  if (ia !== -1) return -1;
+  if (ib !== -1) return 1;
+  return a.localeCompare(b);
+}
 
 function chunk(arr, size) {
   const out = [];
@@ -199,8 +224,7 @@ function chunk(arr, size) {
   return out;
 }
 
-function generateImageCatalogueHTML(productList, opts = {}) {
-  const { title = "Image Catalogue", imageField = "image" } = opts;
+function generateVisualAidCatalogueHTML(productList) {
   const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
   /* Alphabetical by composition, then grouped by primary specialty.
@@ -219,14 +243,7 @@ function generateImageCatalogueHTML(productList, opts = {}) {
     });
   });
 
-  const specialties = Object.keys(grouped).sort((a, b) => {
-    const ia = SPECIALTY_ORDER.indexOf(a);
-    const ib = SPECIALTY_ORDER.indexOf(b);
-    if (ia !== -1 && ib !== -1) return ia - ib;
-    if (ia !== -1) return -1;
-    if (ib !== -1) return 1;
-    return a.localeCompare(b);
-  });
+  const specialties = Object.keys(grouped).sort(bySpecialty);
 
   /* Build pages: each specialty is split into chunks of IMAGES_PER_PAGE so
      no page ever shows more than 6 images. Continuation pages repeat the
@@ -247,7 +264,7 @@ function generateImageCatalogueHTML(productList, opts = {}) {
           const comp = (p.composition || "").split(",").map((s) => s.trim()).join(", ");
           return `
           <div class="img-cat-item">
-            <img src="${new URL(p[imageField], window.location.href).href}" alt="${p.name}" />
+            <img src="${new URL(p.visualAid, window.location.href).href}" alt="${p.name}" />
             <div class="ic-name"><span class="ic-sno">${serialNo}.</span> ${p.name}</div>
             <div class="ic-comp">${comp}</div>
           </div>`;
@@ -268,7 +285,7 @@ function generateImageCatalogueHTML(productList, opts = {}) {
           <img src="${logoURL()}" alt="Chems Root Logo" />
           <div class="catalogue-title">
             <h1>Chems Root Pharmaceutical</h1>
-            <p>${title}</p>
+            <p>Visual Aid Catalogue</p>
           </div>
         </div>
         <div class="catalogue-meta">
@@ -284,13 +301,37 @@ function generateImageCatalogueHTML(productList, opts = {}) {
     </div>`;
 }
 
-export function downloadImageCatalogue() {
-  showToast("info", "Preparing Image Catalogue", "Opening your image catalogue...");
-  openPrintWindow("Chems Root — Image Catalogue", generateImageCatalogueHTML(state.products));
+/* One product per page: its photo as large as fits, name and composition. */
+function generateImageCatalogueHTML(productList, specialtyOf) {
+  const pages = productList
+    .map((p) => ({ p, specialty: specialtyOf(p) }))
+    .sort((a, b) => bySpecialty(a.specialty, b.specialty) || (a.p.composition || "").localeCompare(b.p.composition || ""));
+
+  return pages
+    .map(
+      ({ p, specialty }, i) => `
+      <section class="photo-page">
+        <div class="photo-page-head">
+          <img src="${logoURL()}" alt="" />
+          <strong>Chems Root Pharmaceutical</strong>
+          <span>${specialty} · ${p.category}</span>
+        </div>
+        <div class="photo-page-photo"><img src="${new URL(p.image, window.location.href).href}" alt="${p.name}" /></div>
+        <h1 class="photo-page-name">${p.name}</h1>
+        <p class="photo-page-comp">${p.composition || ""}</p>
+        <p class="photo-page-no">${i + 1} of ${pages.length}</p>
+      </section>`
+    )
+    .join("");
 }
 
-/* Admin-only: same layout as the image catalogue, but only products that
-   have a visual aid attached, and using that image instead of the main one. */
+/* `specialtyOf` gives the specialty a product is listed under. */
+export function downloadImageCatalogue(products, specialtyOf) {
+  showToast("info", "Preparing Image Catalogue", "Opening your image catalogue...");
+  openPrintWindow("Chems Root — Image Catalogue", generateImageCatalogueHTML(products, specialtyOf), "photo-pages");
+}
+
+/* Admin-only: products that have a visual aid attached, several per page. */
 export function downloadVisualAidCatalogue() {
   const withVisualAid = state.products.filter((p) => !!p.visualAid);
   if (withVisualAid.length === 0) {
@@ -300,6 +341,6 @@ export function downloadVisualAidCatalogue() {
   showToast("info", "Preparing Visual Aid Catalogue", "Opening your visual aid catalogue...");
   openPrintWindow(
     "Chems Root — Visual Aid Catalogue",
-    generateImageCatalogueHTML(withVisualAid, { title: "Visual Aid Catalogue", imageField: "visualAid" })
+    generateVisualAidCatalogueHTML(withVisualAid)
   );
 }

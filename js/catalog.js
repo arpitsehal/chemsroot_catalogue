@@ -27,7 +27,7 @@ export const filters = {
   visualAid: false,
 };
 
-const labelsOf = (p) => (p.labels && p.labels.length ? p.labels : ["General"]);
+export const labelsOf = (p) => (p.labels && p.labels.length ? p.labels : ["General"]);
 
 // ── Filtering ──────────────────────────────────────────────
 // `skip` leaves one filter group out, so its own counts show what
@@ -65,12 +65,18 @@ export function clearFilters() {
 }
 
 // ── Sidebar ────────────────────────────────────────────────
-const checkHTML = (group, value, text, checked, count) => `
+export const checkHTML = (group, value, text, checked, count) => `
   <label class="filter-check${count === 0 && !checked ? " is-empty" : ""}">
     <input type="checkbox" data-group="${group}" value="${value}"${checked ? " checked" : ""} />
     <span class="filter-check-text">${text}</span>
     <span class="filter-check-count">${count}</span>
   </label>`;
+
+/* Sorts filter options: the known ones in their usual order, then A to Z. */
+export const knownFirst = (known) => {
+  const rank = (v) => (known.includes(v) ? known.indexOf(v) : known.length);
+  return (a, b) => rank(a) - rank(b) || a.localeCompare(b);
+};
 
 // Options come from the products themselves, so a new type or specialty
 // shows up on its own. Known ones keep their usual order.
@@ -80,8 +86,7 @@ function renderChecks(container, group, known, valuesOf, textOf = (v) => v) {
     const hit = matches(p, group) ? 1 : 0;
     valuesOf(p).forEach((v) => counts.set(v, (counts.get(v) || 0) + hit));
   });
-  const rank = (v) => (known.includes(v) ? known.indexOf(v) : known.length);
-  const options = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const options = [...counts.keys()].sort(knownFirst(known));
 
   const focused = container.contains(document.activeElement) ? document.activeElement.value : null;
   container.innerHTML = options

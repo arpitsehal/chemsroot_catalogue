@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=5.9" />
+  <link rel="stylesheet" href="index.css?v=6.0" />
 </head>
 <body>
 
@@ -68,7 +68,7 @@
       <div class="view-tabs" id="view-tabs"><!-- Rendered by JS from VIEWS in catalog.js --></div>
       <div class="tabs-actions">
         <button class="pill-btn" id="public-download-catalogue-btn" title="Download the full product and price list"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download Catalogue</span></button>
-        <button class="pill-btn" id="public-image-catalogue-btn" title="Download product photos with names and compositions"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg><span>Image Catalogue</span></button>
+        <button class="pill-btn" id="public-image-catalogue-btn" title="Choose product photos to download, one per page"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg><span>Image Catalogue</span></button>
       </div>
     </div>
 
@@ -209,6 +209,29 @@
     <div class="modal details-dialog">
       <button class="modal-close" id="details-close" aria-label="Close">✕</button>
       <div id="details-content"></div>
+    </div>
+  </div>
+
+  <!-- ====== IMAGE CATALOGUE CHOICES (image-catalogue.js) ====== -->
+  <div class="modal-overlay" id="image-catalogue-modal" role="dialog" aria-modal="true" aria-labelledby="image-catalogue-title">
+    <div class="modal choose-dialog">
+      <button class="modal-close" id="image-catalogue-close" aria-label="Close">✕</button>
+      <h2 id="image-catalogue-title">Image Catalogue</h2>
+      <p class="modal-subtitle">Tick the products you want, or leave everything unticked to get them all. Each page has one image.</p>
+      <div class="choose-scroll">
+        <fieldset class="filter-group">
+          <legend>Product type</legend>
+          <div class="choose-options" id="image-catalogue-types"><!-- Rendered by JS --></div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Medical specialty</legend>
+          <div class="choose-options" id="image-catalogue-specialties"><!-- Rendered by JS --></div>
+        </fieldset>
+      </div>
+      <div class="choose-foot">
+        <button class="btn-outline" id="image-catalogue-clear" disabled>Clear</button>
+        <button class="btn-solid btn-icon" id="image-catalogue-download"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download images</span></button>
+      </div>
     </div>
   </div>
 
@@ -441,6 +464,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=6.0"></script>
+  <script type="module" src="js/main.js?v=6.1"></script>
 </body>
 </html>

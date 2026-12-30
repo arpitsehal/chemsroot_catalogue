@@ -10,7 +10,7 @@ import {
   setCardSlide,
   filters,
   clearFilters,
-} from "./catalog.js?v=3.10";
+} from "./catalog.js?v=3.11";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
 import { initReminderCard } from "./reminder.js?v=1.3";
@@ -18,7 +18,8 @@ import { initImageReminderCard } from "./image-reminder.js?v=1.2";
 import { initCertificate, openCertificate } from "./certificate.js?v=1.4";
 import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.1";
 import { initPages } from "./pages.js?v=1.2";
-import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
+import { downloadCatalogue, downloadRateCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.6";
+import { initImageCatalogue, openImageCatalogue, closeImageCatalogue } from "./image-catalogue.js?v=1.0";
 import {
   renderFormLabels,
   removeFormLabel,
@@ -102,6 +103,7 @@ async function init() {
   renderProducts();
   populateAdminFilters();
   bindEvents();
+  initImageCatalogue();
   initReminderCard();
   initImageReminderCard();
   initCertificate();
@@ -182,7 +184,7 @@ function bindEvents() {
   // ── Catalog: download buttons (admin + public) ──
   dom.downloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
   dom.downloadRateCatalogueBtn?.addEventListener("click", downloadRateCatalogue);
-  dom.downloadImageCatalogueBtn?.addEventListener("click", downloadImageCatalogue);
+  dom.downloadImageCatalogueBtn?.addEventListener("click", openImageCatalogue);
   dom.downloadVisualAidCatalogueBtn?.addEventListener("click", downloadVisualAidCatalogue);
 
   // ── Admin menus (Import, Download) ──
@@ -193,7 +195,7 @@ function bindEvents() {
     if (menu) toggle.setAttribute("aria-expanded", String(menu.classList.toggle("open")));
   });
   dom.publicDownloadCatalogueBtn?.addEventListener("click", downloadCatalogue);
-  $("#public-image-catalogue-btn").addEventListener("click", downloadImageCatalogue);
+  $("#public-image-catalogue-btn").addEventListener("click", openImageCatalogue);
 
   // ── Image download buttons (cards, details, zoom) ──
   // Capture phase, so the click doesn't also open or close a window.
@@ -407,6 +409,7 @@ function bindEvents() {
     if (e.key !== "Escape") return;
     if (closeMenus()) return;
     if ($("#delete-confirm-modal")?.classList.contains("open")) closeDeleteModal();
+    else if ($("#image-catalogue-modal").classList.contains("open")) closeImageCatalogue();
     else if (dom.imageZoomModal.classList.contains("open")) closeZoom();
     else if (detailsModal.classList.contains("open")) closeDetails();
     else if (document.body.classList.contains("menu-shown")) setMenu(false);

@@ -300,6 +300,14 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 .modal-overlay.open .modal { transform: scale(1) translateY(0); }
 
+/* Image catalogue: the choices scroll, the buttons stay in view. */
+.modal.choose-dialog { display: flex; flex-direction: column; max-width: 640px; overflow: hidden; }
+.choose-dialog .modal-subtitle { margin-bottom: var(--space-md); }
+.choose-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 12px; scrollbar-width: thin; }
+.choose-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 28px; }
+.choose-foot { display: flex; gap: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--border-subtle); }
+.choose-foot .btn-solid { flex: 1; justify-content: center; }
+
 .modal-close {
   z-index: 1; position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
   background: var(--bg-glass); color: var(--text-secondary); font-size: 1.1rem;
