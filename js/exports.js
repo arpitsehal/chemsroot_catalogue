@@ -64,6 +64,7 @@ const PRINT_CSS = `
   .photo-page-photo img { width: 100%; height: 100%; object-fit: contain; }
   .photo-page-name { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
   .photo-page-comp { margin-top: 8px; font-size: 1rem; line-height: 1.4; color: #4b5563; }
+  .photo-page-price { margin-top: 10px; font-size: 1.4rem; font-weight: 800; color: #008075; }
   .photo-page-no { margin-top: 12px; font-size: 0.75rem; color: #6b7280; }
   @media print { body.photo-pages { padding: 0; } }
   @media screen { .photo-page + .photo-page { margin-top: 48px; } }
@@ -319,6 +320,7 @@ function generateImageCatalogueHTML(productList, specialtyOf) {
         <div class="photo-page-photo"><img src="${new URL(p.image, window.location.href).href}" alt="${p.name}" /></div>
         <h1 class="photo-page-name">${p.name}</h1>
         <p class="photo-page-comp">${p.composition || ""}</p>
+        <p class="photo-page-price">MRP ₹${p.price.toFixed(2)}</p>
         <p class="photo-page-no">${i + 1} of ${pages.length}</p>
       </section>`
     )

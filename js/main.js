@@ -18,8 +18,8 @@ import { initImageReminderCard } from "./image-reminder.js?v=1.2";
 import { initCertificate, openCertificate } from "./certificate.js?v=1.4";
 import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.1";
 import { initPages } from "./pages.js?v=1.2";
-import { downloadCatalogue, downloadRateCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.6";
-import { initImageCatalogue, openImageCatalogue, closeImageCatalogue } from "./image-catalogue.js?v=1.0";
+import { downloadCatalogue, downloadRateCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.7";
+import { initImageCatalogue, openImageCatalogue, closeImageCatalogue } from "./image-catalogue.js?v=1.1";
 import {
   renderFormLabels,
   removeFormLabel,

@@ -3,7 +3,7 @@ import { state } from "./store.js";
 import { $ } from "./dom.js";
 import { PRODUCT_CATEGORIES, PRODUCT_LABELS } from "./data.js";
 import { labelsOf, checkHTML, knownFirst } from "./catalog.js?v=3.11";
-import { downloadImageCatalogue } from "./exports.js?v=3.6";
+import { downloadImageCatalogue } from "./exports.js?v=3.7";
 
 const GROUPS = {
   categories: { box: "#image-catalogue-types", known: PRODUCT_CATEGORIES, valuesOf: (p) => [p.category] },
