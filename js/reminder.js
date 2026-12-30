@@ -1,127 +1,18 @@
-/* Custom reminder card: pick medicines by name, then save the card as an image. */
-import { state } from "./store.js";
-import { $ } from "./dom.js";
-import { showToast } from "./utils.js";
+/* Custom reminder card: medicine names and compositions as text. */
+import { wrapText } from "./brand.js";
+import { esc, initCardMaker } from "./card-maker.js?v=1.1";
 
-const SIZES = [2, 4, 6, 8, 10, 12, 14, 16];
 const COLORS = ["#008075", "#1D4ED8", "#C2410C", "#7E22CE", "#BE123C", "#15803D"];
-const MAX_RESULTS = 30;
 
-let size = 4;
-let items = []; // { id, name, composition, color }
-let results = [];
-let highlighted = 0;
+// The least used colour so far, so neighbours differ.
+function nextColor(items) {
+  const uses = (color) => items.filter((item) => item.color === color).length;
+  return COLORS.reduce((best, c) => (uses(c) < uses(best) ? c : best));
+}
 
-const searchInput = $("#reminder-search");
-const resultsEl = $("#reminder-results");
-const gridEl = $("#reminder-grid");
-const downloadBtn = $("#reminder-download");
-
-const esc = (text) =>
-  String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-// Choosing a smaller card hides the extra medicines; a bigger one brings them back.
-const shown = () => items.slice(0, size);
-
-// ── Card preview ───────────────────────────────────────────
-function renderCard() {
-  const cells = shown().map(
-    (item, i) => `
-      <div class="reminder-cell" data-index="${i}">
-        <button class="reminder-remove" aria-label="Remove ${esc(item.name)}" title="Remove"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+const cellHTML = (item) => `
         <div class="reminder-name" contenteditable="true" role="textbox" aria-label="Medicine name" data-field="name" style="color:${item.color}">${esc(item.name)}</div>
-        <div class="reminder-composition" contenteditable="true" role="textbox" aria-label="Composition" data-field="composition">${esc(item.composition)}</div>
-      </div>`
-  );
-  while (cells.length < size) cells.push(`<button class="reminder-cell is-empty" data-add>Add medicine</button>`);
-  gridEl.innerHTML = cells.join("");
-  $("#reminder-count").textContent = `${shown().length} of ${size} added`;
-  downloadBtn.disabled = items.length === 0;
-}
-
-// ── Search ─────────────────────────────────────────────────
-function closeResults() {
-  resultsEl.hidden = true;
-  searchInput.setAttribute("aria-expanded", "false");
-  searchInput.removeAttribute("aria-activedescendant");
-}
-
-function highlight(index) {
-  highlighted = index;
-  [...resultsEl.querySelectorAll("[role=option]")].forEach((el, i) => {
-    el.setAttribute("aria-selected", String(i === index));
-    if (i === index) {
-      el.scrollIntoView({ block: "nearest" });
-      searchInput.setAttribute("aria-activedescendant", el.id);
-    }
-  });
-}
-
-function renderResults() {
-  const q = searchInput.value.trim().toLowerCase();
-  if (!q) return closeResults();
-  const added = new Set(shown().map((item) => item.id));
-  const position = (p) => p.name.toLowerCase().indexOf(q);
-  // Names that start with the typed text come first, then A to Z.
-  results = state.products
-    .filter((p) => position(p) !== -1 && !added.has(p.id))
-    .sort((a, b) => (position(a) > 0) - (position(b) > 0) || a.name.trim().localeCompare(b.name.trim(), "en", { numeric: true }))
-    .slice(0, MAX_RESULTS);
-
-  resultsEl.innerHTML = results.length
-    ? results
-        .map(
-          (p, i) =>
-            `<div class="reminder-result" role="option" id="reminder-result-${i}" data-index="${i}"><strong>${esc(p.name)}</strong><small>${esc(p.composition)}</small></div>`
-        )
-        .join("")
-    : `<div class="reminder-no-result">No medicine found with this name</div>`;
-  resultsEl.hidden = false;
-  searchInput.setAttribute("aria-expanded", "true");
-  resultsEl.scrollTop = 0;
-  highlight(0);
-}
-
-function addProduct(p) {
-  if (!p) return;
-  if (shown().length >= size) {
-    showToast("warning", "The card is full", "Choose a bigger card or remove a medicine.");
-    return;
-  }
-  const used = items.map((item) => item.color);
-  const uses = (color) => used.filter((c) => c === color).length;
-  const color = COLORS.reduce((best, c) => (uses(c) < uses(best) ? c : best));
-  items.push({ id: p.id, name: p.name.trim(), composition: (p.composition || "").trim(), color });
-  searchInput.value = "";
-  closeResults();
-  renderCard();
-  searchInput.focus();
-}
-
-// ── Image ──────────────────────────────────────────────────
-function wrapText(ctx, text, maxWidth) {
-  const lines = [];
-  let line = "";
-  const push = () => {
-    if (line) lines.push(line);
-    line = "";
-  };
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const joined = line ? `${line} ${word}` : word;
-    if (ctx.measureText(joined).width <= maxWidth) {
-      line = joined;
-      continue;
-    }
-    push();
-    // A single word wider than the cell is split.
-    for (const char of word) {
-      if (line && ctx.measureText(line + char).width > maxWidth) push();
-      line += char;
-    }
-  }
-  push();
-  return lines;
-}
+        <div class="reminder-composition" contenteditable="true" role="textbox" aria-label="Composition" data-field="composition">${esc(item.composition)}</div>`;
 
 async function drawCard(list) {
   const WIDTH = 1600, MARGIN = 40, GAP = 24, PAD = 32, MIN_HEIGHT = 230;
@@ -180,75 +71,12 @@ async function drawCard(list) {
   return canvas;
 }
 
-async function downloadCard() {
-  downloadBtn.disabled = true;
-  try {
-    const canvas = await drawCard(shown());
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("Could not create the image");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "Reminder card.png";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    showToast("success", "Reminder card downloaded");
-  } catch (e) {
-    console.error("Reminder card download failed:", e);
-    showToast("error", "Download failed", "Please try again.");
-  } finally {
-    downloadBtn.disabled = items.length === 0;
-  }
-}
-
-// ── Events ─────────────────────────────────────────────────
 export function initReminderCard() {
-  $("#reminder-size").innerHTML = SIZES.map((n) => `<option${n === size ? " selected" : ""}>${n}</option>`).join("");
-  $("#reminder-size").addEventListener("change", (e) => {
-    size = Number(e.target.value);
-    renderCard();
+  initCardMaker({
+    prefix: "reminder",
+    toItem: (p, items) => ({ composition: (p.composition || "").trim(), color: nextColor(items) }),
+    cellHTML,
+    draw: drawCard,
+    fileName: "Reminder card.png",
   });
-
-  searchInput.addEventListener("input", renderResults);
-  searchInput.addEventListener("focus", renderResults);
-  searchInput.addEventListener("blur", closeResults);
-  searchInput.addEventListener("keydown", (e) => {
-    if (resultsEl.hidden) return;
-    if (e.key === "Escape") closeResults();
-    else if (e.key === "Enter") addProduct(results[highlighted]);
-    else if (e.key === "ArrowDown" && results.length) highlight((highlighted + 1) % results.length);
-    else if (e.key === "ArrowUp" && results.length) highlight((highlighted - 1 + results.length) % results.length);
-    else return;
-    e.preventDefault();
-  });
-  // Keep the search box focused, so the list is still open when the click lands.
-  resultsEl.addEventListener("mousedown", (e) => e.preventDefault());
-  resultsEl.addEventListener("click", (e) => {
-    const result = e.target.closest(".reminder-result");
-    if (result) addProduct(results[result.dataset.index]);
-  });
-
-  gridEl.addEventListener("click", (e) => {
-    if (e.target.closest("[data-add]")) searchInput.focus();
-    if (!e.target.closest(".reminder-remove")) return;
-    items.splice(Number(e.target.closest(".reminder-cell").dataset.index), 1);
-    renderCard();
-  });
-  // Name and composition can be corrected on the card itself.
-  gridEl.addEventListener("input", (e) => {
-    const { field } = e.target.dataset;
-    if (field) items[e.target.closest(".reminder-cell").dataset.index][field] = e.target.textContent.trim();
-  });
-  gridEl.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || !e.target.dataset.field) return;
-    e.preventDefault();
-    e.target.blur();
-  });
-  gridEl.addEventListener("paste", (e) => {
-    if (!e.target.closest("[data-field]")) return;
-    e.preventDefault();
-    document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " "));
-  });
-
-  downloadBtn.addEventListener("click", downloadCard);
-  renderCard();
 }

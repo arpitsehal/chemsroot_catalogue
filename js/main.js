@@ -13,10 +13,11 @@ import {
 } from "./catalog.js?v=3.10";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
-import { initReminderCard } from "./reminder.js?v=1.1";
-import { initCertificate, openCertificate } from "./certificate.js?v=1.3";
-import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.0";
-import { initPages } from "./pages.js?v=1.1";
+import { initReminderCard } from "./reminder.js?v=1.3";
+import { initImageReminderCard } from "./image-reminder.js?v=1.2";
+import { initCertificate, openCertificate } from "./certificate.js?v=1.4";
+import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.1";
+import { initPages } from "./pages.js?v=1.2";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -102,6 +103,7 @@ async function init() {
   populateAdminFilters();
   bindEvents();
   initReminderCard();
+  initImageReminderCard();
   initCertificate();
   initVisitingCard();
   initPages({ "#certificate": openCertificate, "#visiting-card": openVisitingCard });

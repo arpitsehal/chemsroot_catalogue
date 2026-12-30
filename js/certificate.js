@@ -1,6 +1,6 @@
 /* Certificate of appreciation: fill in the doctor's details, download as JPG. */
 import { $ } from "./dom.js";
-import { TEAL, DARK, MINT, INK, GREY, SERIF, SANS, clean, fillCompanies, loadAssets, hexagon, drawLogo, writeLine, saveJpg } from "./brand.js";
+import { TEAL, DARK, MINT, INK, GREY, SERIF, SANS, clean, fillCompanies, loadAssets, hexagon, drawLogo, writeLine, saveCanvas } from "./brand.js";
 
 const MESSAGE = [
   "for your unwavering support, trust, and invaluable contribution towards",
@@ -125,7 +125,7 @@ async function downloadCertificate(e) {
   }
   downloadBtn.disabled = true;
   await openCertificate();
-  await saveJpg(canvas, `Certificate - ${doctor}`, "Certificate downloaded");
+  await saveCanvas(canvas, `Certificate - ${doctor}.jpg`, "Certificate downloaded");
   downloadBtn.disabled = !clean(doctorInput);
 }
 

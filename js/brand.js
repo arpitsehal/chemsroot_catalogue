@@ -1,4 +1,4 @@
-/* What the certificate and visiting card share: companies, colours, fonts and drawing. */
+/* What the card and certificate makers share: companies, colours, fonts and drawing. */
 import { showToast } from "./utils.js";
 
 /* To offer another company, add a line here. */
@@ -92,14 +92,40 @@ export function writeLine(ctx, text, x, y, { size, font, style = "", color, maxW
   ctx.letterSpacing = "0px";
 }
 
-/* Downloads a canvas as a JPG and tells the user how it went. */
-export async function saveJpg(canvas, name, doneMessage) {
+/* Splits text into lines that fit `maxWidth` in the current font. */
+export function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  const push = () => {
+    if (line) lines.push(line);
+    line = "";
+  };
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (ctx.measureText(joined).width <= maxWidth) {
+      line = joined;
+      continue;
+    }
+    push();
+    // A single word wider than the cell is split.
+    for (const char of word) {
+      if (line && ctx.measureText(line + char).width > maxWidth) push();
+      line += char;
+    }
+  }
+  push();
+  return lines;
+}
+
+/* Downloads a canvas as a .png or .jpg and tells the user how it went. */
+export async function saveCanvas(canvas, fileName, doneMessage) {
   try {
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
+    const type = fileName.endsWith(".png") ? "image/png" : "image/jpeg";
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.93));
     if (!blob) throw new Error("Could not create the image");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `${name.replace(/[\\/:*?"<>|]+/g, "-")}.jpg`;
+    link.download = fileName.replace(/[\\/:*?"<>|]+/g, "-");
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     showToast("success", doneMessage);

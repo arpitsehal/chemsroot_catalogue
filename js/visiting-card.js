@@ -1,6 +1,6 @@
 /* Visiting card: fill in a name and mobile number, download as JPG. */
 import { $ } from "./dom.js";
-import { COMPANIES, TEAL, DARK, MINT, INK, SERIF, SANS, clean, fillCompanies, loadAssets, hexagon, drawLogo, writeLine, saveJpg } from "./brand.js";
+import { COMPANIES, TEAL, DARK, MINT, INK, SERIF, SANS, clean, fillCompanies, loadAssets, hexagon, drawLogo, writeLine, saveCanvas } from "./brand.js";
 
 // 3.5 x 2 inches. Everything is placed on this size, then drawn at SCALE for print.
 const WIDTH = 1050, HEIGHT = 600, SCALE = 2;
@@ -105,7 +105,7 @@ async function downloadCard(e) {
   if (!isReady()) return;
   downloadBtn.disabled = true;
   await openVisitingCard();
-  await saveJpg(canvas, `Visiting card - ${clean(nameInput)}`, "Visiting card downloaded");
+  await saveCanvas(canvas, `Visiting card - ${clean(nameInput)}.jpg`, "Visiting card downloaded");
   downloadBtn.disabled = !isReady();
 }
 

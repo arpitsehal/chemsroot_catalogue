@@ -3,6 +3,7 @@ import { $ } from "./dom.js";
 
 const PAGES = {
   "#reminder-card": "#reminder-page",
+  "#image-reminder-card": "#image-reminder-page",
   "#certificate": "#certificate-page",
   "#visiting-card": "#visiting-page",
 };

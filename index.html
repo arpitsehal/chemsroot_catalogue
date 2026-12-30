@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=5.7" />
+  <link rel="stylesheet" href="index.css?v=5.9" />
 </head>
 <body>
 
@@ -48,6 +48,7 @@
           <button class="menu-close" id="menu-close" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
         </div>
         <a href="#reminder-card">Custom Reminder Card</a>
+        <a href="#image-reminder-card">Image Reminder Card</a>
         <a href="#certificate">Certificate</a>
         <a href="#visiting-card">Visiting Card</a>
       </nav>
@@ -133,6 +134,24 @@
     </div>
     <p class="reminder-count" id="reminder-count" aria-live="polite"></p>
     <div class="reminder-grid" id="reminder-grid"><!-- Rendered by JS --></div>
+  </main>
+
+  <!-- ====== IMAGE REMINDER CARD (image-reminder.js) ====== -->
+  <main class="page tool-page" id="image-reminder-page" hidden>
+    <a class="tool-back" href="#"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></a>
+    <h1>Image Reminder Card</h1>
+    <p class="tool-intro">Search a medicine by name to add its photo and MRP, then download the card as an image. Tap the MRP or name to change it.</p>
+    <div class="reminder-tools">
+      <div class="search-bar">
+        <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+        <input type="text" id="image-reminder-search" placeholder="Type a medicine name" aria-label="Add a medicine" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="image-reminder-results" />
+        <div class="reminder-results" id="image-reminder-results" role="listbox" aria-label="Medicines" hidden></div>
+      </div>
+      <label class="reminder-size">Medicines on card <select id="image-reminder-size"></select></label>
+      <button class="btn-solid btn-icon" id="image-reminder-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download image</span></button>
+    </div>
+    <p class="reminder-count" id="image-reminder-count" aria-live="polite"></p>
+    <div class="reminder-grid" id="image-reminder-grid"><!-- Rendered by JS --></div>
   </main>
 
   <!-- ====== CERTIFICATE (certificate.js) ====== -->
@@ -422,6 +441,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=5.7"></script>
+  <script type="module" src="js/main.js?v=6.0"></script>
 </body>
 </html>
