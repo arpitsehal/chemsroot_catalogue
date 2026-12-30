@@ -1,7 +1,11 @@
 /* Pages opened from the header. Each has its own address, so Back and links work. */
 import { $ } from "./dom.js";
 
-const PAGES = { "#reminder-card": "#reminder-page", "#certificate": "#certificate-page" };
+const PAGES = {
+  "#reminder-card": "#reminder-page",
+  "#certificate": "#certificate-page",
+  "#visiting-card": "#visiting-page",
+};
 
 /* `onOpen` maps an address to a function to run whenever that page opens. */
 export function initPages(onOpen = {}) {

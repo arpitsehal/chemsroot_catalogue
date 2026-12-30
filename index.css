@@ -241,17 +241,17 @@ input, select, textarea { font-family: inherit; outline: none; }
 .details dt { font-size: 0.75rem; color: #64748B; }
 .details dd { font-size: 0.875rem; overflow-wrap: anywhere; }
 /* ==========================================================
-   REMINDER CARD AND CERTIFICATE PAGES
+   REMINDER CARD, CERTIFICATE AND VISITING CARD PAGES
    ========================================================== */
 .tool-page { max-width: 1160px; }
 .tool-page h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.3; }
 .tool-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 0.85rem; font-weight: 600; }
 .tool-back .icon { width: 18px; height: 18px; }
 .tool-intro { margin: 4px 0 20px; font-size: 0.9rem; color: var(--text-secondary); }
-.certificate-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
-.certificate-form { padding: 20px; background: #fff; border-radius: var(--radius-lg); }
-.certificate-form .btn-solid { justify-content: center; width: 100%; margin-top: 4px; }
-.certificate-canvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: var(--shadow-md); }
+.maker-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.maker-form { padding: 20px; background: #fff; border-radius: var(--radius-lg); }
+.maker-form .btn-solid { justify-content: center; width: 100%; margin-top: 4px; }
+.maker-canvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: var(--shadow-md); }
 
 .reminder-tools { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-md); }
 .reminder-tools .search-bar { max-width: none; margin: 0; }
@@ -535,7 +535,7 @@ input, select, textarea { font-family: inherit; outline: none; }
   .header-nav .menu-close { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
   .menu-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding-left: 12px; font-weight: 700; }
   .menu-overlay { display: block; position: fixed; inset: 0; z-index: 1; background: var(--bg-overlay); opacity: 0; visibility: hidden; transition: opacity var(--transition-normal), visibility var(--transition-normal); }
-  .certificate-layout { grid-template-columns: minmax(0, 1fr); }
+  .maker-layout { grid-template-columns: minmax(0, 1fr); }
   .menu-shown { overflow: hidden; }
   .menu-shown .header-nav { transform: none; visibility: visible; }
   .menu-shown .menu-overlay { opacity: 1; visibility: visible; }

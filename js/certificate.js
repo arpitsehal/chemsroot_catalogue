@@ -1,12 +1,6 @@
 /* Certificate of appreciation: fill in the doctor's details, download as JPG. */
 import { $ } from "./dom.js";
-import { showToast } from "./utils.js";
-
-/* To offer another company, add a line here. */
-const COMPANIES = [{ name: "Chemsroot Pharmaceutical", logo: "assets/logo.jpg" }];
-
-// Part of the logo picture that holds the logo itself, without its frame.
-const LOGO_CROP = { x: 150, y: 150, w: 725, h: 440 };
+import { TEAL, DARK, MINT, INK, GREY, SERIF, SANS, clean, fillCompanies, loadAssets, hexagon, drawLogo, writeLine, saveJpg } from "./brand.js";
 
 const MESSAGE = [
   "for your unwavering support, trust, and invaluable contribution towards",
@@ -15,73 +9,15 @@ const MESSAGE = [
   "on our journey.",
 ];
 
-// Colours of chemsroot.com.
-const TEAL = "#00A59B", DARK = "#034F47", MINT = "#C9FBF0", INK = "#161922", GREY = "#4B5563";
-
 // A4 landscape. Everything is placed on this size, then drawn at SCALE for print.
 const WIDTH = 1754, HEIGHT = 1240, SCALE = 2;
-const SERIF = '"Playfair Display", Georgia, serif';
-const SANS = "Poppins, Arial, sans-serif";
-const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600&display=swap";
-
 const canvas = $("#certificate-canvas");
 const companySelect = $("#certificate-company");
 const doctorInput = $("#certificate-doctor");
 const qualificationInput = $("#certificate-qualification");
 const downloadBtn = $("#certificate-download");
 
-const clean = (input) => input.value.trim().replace(/\s+/g, " ");
-
-// ── Fonts and logos, loaded when the page is first opened ──
-let assets = null;
-const logos = {};
-
-async function loadFonts() {
-  await new Promise((resolve) => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = FONTS_URL;
-    link.onload = link.onerror = resolve;
-    document.head.append(link);
-  });
-  const fonts = [`700 90px ${SERIF}`, `italic 700 90px ${SERIF}`, `400 26px ${SANS}`, `500 26px ${SANS}`, `600 26px ${SANS}`];
-  await Promise.allSettled(fonts.map((font) => document.fonts.load(font)));
-}
-
-function loadAssets() {
-  assets ??= Promise.allSettled([
-    // Without the fonts, similar ones are used, so don't wait for them forever.
-    Promise.race([loadFonts(), new Promise((resolve) => setTimeout(resolve, 5000))]),
-    ...COMPANIES.map(async ({ name, logo }) => {
-      const img = new Image();
-      img.src = logo;
-      await img.decode();
-      logos[name] = img;
-    }),
-  ]);
-  return assets;
-}
-
 // ── Template ───────────────────────────────────────────────
-function hexagon(ctx, x, y, r, { fill, stroke, width = 2 }) {
-  ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 3) * i + Math.PI / 6;
-    ctx.lineTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
-  }
-  ctx.closePath();
-  if (fill) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-}
-
 // Hexagons for the top right corner; the bottom left has the same ones, turned round.
 function drawCorner(ctx) {
   const r = 118;
@@ -134,17 +70,6 @@ function drawBackground(ctx) {
   ctx.restore();
 }
 
-/* Writes one centred line, made smaller if it is wider than `maxWidth`. */
-function writeLine(ctx, text, x, y, { size, font, style = "", color, maxWidth = 1160, spacing = 0 }) {
-  ctx.letterSpacing = `${spacing}px`;
-  ctx.fillStyle = color;
-  ctx.font = `${style} ${size}px ${font}`;
-  const width = ctx.measureText(text).width;
-  if (width > maxWidth) ctx.font = `${style} ${Math.floor((size * maxWidth) / width)}px ${font}`;
-  ctx.fillText(text, x, y);
-  ctx.letterSpacing = "0px";
-}
-
 function draw() {
   const company = companySelect.value;
   const doctor = clean(doctorInput);
@@ -159,14 +84,7 @@ function draw() {
   ctx.textBaseline = "alphabetic";
   drawBackground(ctx);
 
-  const logo = logos[company];
-  if (logo) {
-    const { x, y, w, h } = LOGO_CROP;
-    const height = 172, width = (height * w) / h;
-    ctx.globalCompositeOperation = "multiply"; // hides the logo's own white box
-    ctx.drawImage(logo, x, y, w, h, middle - width / 2, 84, width, height);
-    ctx.globalCompositeOperation = "source-over";
-  }
+  drawLogo(ctx, company, middle, 170, 172);
 
   const small = { size: 27, font: SANS, style: "400", color: GREY };
   writeLine(ctx, "CERTIFICATE", middle, 388, { size: 104, font: SERIF, style: "700", color: INK, spacing: 6 });
@@ -206,26 +124,13 @@ async function downloadCertificate(e) {
     return;
   }
   downloadBtn.disabled = true;
-  try {
-    await openCertificate();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
-    if (!blob) throw new Error("Could not create the image");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Certificate - ${doctor.replace(/[\\/:*?"<>|]+/g, "-")}.jpg`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    showToast("success", "Certificate downloaded");
-  } catch (error) {
-    console.error("Certificate download failed:", error);
-    showToast("error", "Download failed", "Please try again.");
-  } finally {
-    downloadBtn.disabled = !clean(doctorInput);
-  }
+  await openCertificate();
+  await saveJpg(canvas, `Certificate - ${doctor}`, "Certificate downloaded");
+  downloadBtn.disabled = !clean(doctorInput);
 }
 
 export function initCertificate() {
-  companySelect.innerHTML = COMPANIES.map(({ name }) => `<option>${name}</option>`).join("");
+  fillCompanies(companySelect);
   $("#certificate-form").addEventListener("input", () => {
     downloadBtn.disabled = !clean(doctorInput);
     openCertificate();

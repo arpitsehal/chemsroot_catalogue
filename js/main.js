@@ -14,8 +14,9 @@ import {
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
 import { initReminderCard } from "./reminder.js?v=1.1";
-import { initCertificate, openCertificate } from "./certificate.js?v=1.2";
-import { initPages } from "./pages.js?v=1.0";
+import { initCertificate, openCertificate } from "./certificate.js?v=1.3";
+import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.0";
+import { initPages } from "./pages.js?v=1.1";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -102,7 +103,8 @@ async function init() {
   bindEvents();
   initReminderCard();
   initCertificate();
-  initPages({ "#certificate": openCertificate });
+  initVisitingCard();
+  initPages({ "#certificate": openCertificate, "#visiting-card": openVisitingCard });
 
   // Sync from Supabase in the background, then refresh affected views.
   if (useRemote) {
@@ -127,10 +129,8 @@ function bindEvents() {
     if (tab) showView(tab.dataset.view);
   });
 
-  // ── Header options (features still to be built) ──
+  // ── Header options ──
   $("#header-nav").addEventListener("click", (e) => {
-    const option = e.target.closest("[data-feature]");
-    if (option) showToast("info", option.textContent, "Coming soon.");
     if (e.target.closest("a, button")) setMenu(false);
   });
   $("#menu-open").addEventListener("click", () => setMenu(true));

@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=5.6" />
+  <link rel="stylesheet" href="index.css?v=5.7" />
 </head>
 <body>
 
@@ -49,7 +49,7 @@
         </div>
         <a href="#reminder-card">Custom Reminder Card</a>
         <a href="#certificate">Certificate</a>
-        <button data-feature="visiting-card">Visiting Card</button>
+        <a href="#visiting-card">Visiting Card</a>
       </nav>
 
       <div class="search-bar">
@@ -140,8 +140,8 @@
     <a class="tool-back" href="#"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></a>
     <h1>Certificate</h1>
     <p class="tool-intro">Make a certificate of appreciation for a doctor and download it as an image.</p>
-    <div class="certificate-layout">
-      <form class="certificate-form" id="certificate-form" autocomplete="off">
+    <div class="maker-layout">
+      <form class="maker-form" id="certificate-form" autocomplete="off">
         <div class="input-group">
           <label for="certificate-company">Company name</label>
           <select id="certificate-company" required></select>
@@ -156,7 +156,32 @@
         </div>
         <button type="submit" class="btn-solid btn-icon" id="certificate-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download certificate</span></button>
       </form>
-      <canvas class="certificate-canvas" id="certificate-canvas" width="3508" height="2480" role="img" aria-label="Certificate preview"></canvas>
+      <canvas class="maker-canvas" id="certificate-canvas" width="3508" height="2480" role="img" aria-label="Certificate preview"></canvas>
+    </div>
+  </main>
+
+  <!-- ====== VISITING CARD (visiting-card.js) ====== -->
+  <main class="page tool-page" id="visiting-page" hidden>
+    <a class="tool-back" href="#"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></a>
+    <h1>Visiting Card</h1>
+    <p class="tool-intro">Fill in your details and download your visiting card as an image.</p>
+    <div class="maker-layout">
+      <form class="maker-form" id="visiting-form" autocomplete="off">
+        <div class="input-group">
+          <label for="visiting-company">Company name</label>
+          <select id="visiting-company" required></select>
+        </div>
+        <div class="input-group">
+          <label for="visiting-name">Name</label>
+          <input type="text" id="visiting-name" placeholder="e.g. Rahul Verma" maxlength="50" required />
+        </div>
+        <div class="input-group">
+          <label for="visiting-mobile">Mobile number <small>(10 digits)</small></label>
+          <input type="tel" id="visiting-mobile" inputmode="numeric" placeholder="e.g. 9876543210" required />
+        </div>
+        <button type="submit" class="btn-solid btn-icon" id="visiting-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download card</span></button>
+      </form>
+      <canvas class="maker-canvas" id="visiting-canvas" width="2100" height="1200" role="img" aria-label="Visiting card preview"></canvas>
     </div>
   </main>
 
@@ -397,6 +422,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=5.6"></script>
+  <script type="module" src="js/main.js?v=5.7"></script>
 </body>
 </html>
