@@ -274,6 +274,15 @@ input, select, textarea { font-family: inherit; outline: none; }
 .reminder-name, .reminder-composition { max-width: 100%; min-width: 60px; border-radius: 4px; overflow-wrap: anywhere; cursor: text; }
 .reminder-name { font-size: 1.9rem; font-weight: 800; line-height: 1.2; }
 .reminder-composition { font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--brand-charcoal); }
+.reminder-form { min-width: 60px; border-radius: 4px; font-size: 0.85rem; font-weight: 700; cursor: text; }
+.reminder-specialty { margin-top: 12px; }
+.reminder-specialty input { flex: 1; min-width: 0; max-width: 280px; min-height: 44px; padding: 0 12px; background: #fff; border: 1px solid var(--border-medium); border-radius: var(--radius-md); font-size: 0.9rem; }
+/* The text card is framed like the picture it downloads. */
+#reminder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); background: #EDF8F6; border: 10px solid var(--brand-teal); }
+#reminder-grid .reminder-cell { border-radius: 16px; }
+#reminder-grid .reminder-cell:not(.is-empty) { background: #fff; border-color: transparent; }
+#reminder-grid .reminder-name { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; }
+#reminder-grid .reminder-composition { font-size: 0.85rem; }
 .reminder-photo { width: 100%; height: 240px; object-fit: contain; }
 .reminder-photo ~ .reminder-name { font-size: 1.25rem; }
 .reminder-mrp { max-width: calc(100% - 60px); min-width: 60px; margin-bottom: 6px; padding: 4px 16px; border-radius: var(--radius-full); background: var(--brand-teal-dark); color: #fff; font-size: 0.9rem; font-weight: 700; overflow-wrap: anywhere; cursor: text; }
@@ -582,6 +591,9 @@ input, select, textarea { font-family: inherit; outline: none; }
   .reminder-grid { gap: 8px; padding: 10px; }
   .reminder-cell { min-height: 120px; padding: 32px 8px 14px; }
   .reminder-name { font-size: 1.1rem; }
+  #reminder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); border-width: 6px; }
+  #reminder-grid .reminder-name { font-size: 1rem; }
+  #reminder-grid .reminder-composition { font-size: 0.75rem; }
   .reminder-composition { font-size: 0.75rem; }
   .reminder-photo { height: 130px; }
   .reminder-photo ~ .reminder-name { font-size: 0.9rem; }

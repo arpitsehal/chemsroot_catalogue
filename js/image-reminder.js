@@ -1,6 +1,6 @@
 /* Image reminder card: product photos with their MRP and name. */
 import { wrapText } from "./brand.js";
-import { esc, initCardMaker } from "./card-maker.js?v=1.1";
+import { esc, initCardMaker } from "./card-maker.js?v=1.2";
 
 const cellHTML = (item) => `
         <div class="reminder-mrp" contenteditable="true" role="textbox" aria-label="MRP" data-field="mrp">${esc(item.mrp)}</div>
@@ -94,6 +94,7 @@ async function drawCard(list) {
 export function initImageReminderCard() {
   initCardMaker({
     prefix: "image-reminder",
+    sizes: [2, 4, 6, 8, 10, 12, 14, 16],
     toItem: (p) => {
       loadPhoto(p.image).catch(() => {}); // get a head start on the download
       return { image: p.image, mrp: p.price > 0 ? `MRP ₹${p.price.toFixed(2).replace(".00", "")}` : "" };

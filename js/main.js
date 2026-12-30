@@ -13,8 +13,8 @@ import {
 } from "./catalog.js?v=3.11";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
-import { initReminderCard } from "./reminder.js?v=1.3";
-import { initImageReminderCard } from "./image-reminder.js?v=1.2";
+import { initReminderCard } from "./reminder.js?v=1.4";
+import { initImageReminderCard } from "./image-reminder.js?v=1.3";
 import { initCertificate, openCertificate } from "./certificate.js?v=1.4";
 import { initVisitingCard, openVisitingCard } from "./visiting-card.js?v=1.1";
 import { initPages } from "./pages.js?v=1.2";

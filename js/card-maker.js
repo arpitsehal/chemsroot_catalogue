@@ -7,7 +7,6 @@ import { $ } from "./dom.js";
 import { showToast } from "./utils.js";
 import { saveCanvas } from "./brand.js";
 
-const SIZES = [2, 4, 6, 8, 10, 12, 14, 16];
 const MAX_RESULTS = 30;
 
 export const esc = (text) =>
@@ -15,13 +14,14 @@ export const esc = (text) =>
 
 /*
  * prefix    start of the page's element ids, e.g. "reminder" for #reminder-grid
+ * sizes     how many medicines a card can hold; starts at the second one
  * toItem    turns a product into what the card keeps; gets the items so far
  * cellHTML  inside of a filled slot; text with data-field="x" edits item.x
  * draw      draws the items, returns a canvas
  * fileName  name of the downloaded file, .png or .jpg
  */
-export function initCardMaker({ prefix, toItem, cellHTML, draw, fileName }) {
-  let size = 4;
+export function initCardMaker({ prefix, sizes, toItem, cellHTML, draw, fileName }) {
+  let size = sizes[1];
   let items = [];
   let results = [];
   let highlighted = 0;
@@ -122,7 +122,7 @@ export function initCardMaker({ prefix, toItem, cellHTML, draw, fileName }) {
   }
 
   // ── Events ───────────────────────────────────────────────
-  sizeSelect.innerHTML = SIZES.map((n) => `<option${n === size ? " selected" : ""}>${n}</option>`).join("");
+  sizeSelect.innerHTML = sizes.map((n) => `<option${n === size ? " selected" : ""}>${n}</option>`).join("");
   sizeSelect.addEventListener("change", (e) => {
     size = Number(e.target.value);
     renderCard();

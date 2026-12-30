@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=6.0" />
+  <link rel="stylesheet" href="index.css?v=6.1" />
 </head>
 <body>
 
@@ -132,6 +132,10 @@
       <label class="reminder-size">Medicines on card <select id="reminder-size"></select></label>
       <button class="btn-solid btn-icon" id="reminder-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download image</span></button>
     </div>
+    <label class="reminder-size reminder-specialty">Specialty in the heading
+      <input type="text" id="reminder-specialty" list="reminder-specialties" placeholder="Optional, e.g. Pediatric" maxlength="30" autocomplete="off" />
+      <datalist id="reminder-specialties"><!-- Filled by JS --></datalist>
+    </label>
     <p class="reminder-count" id="reminder-count" aria-live="polite"></p>
     <div class="reminder-grid" id="reminder-grid"><!-- Rendered by JS --></div>
   </main>
@@ -464,6 +468,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=6.2"></script>
+  <script type="module" src="js/main.js?v=6.3"></script>
 </body>
 </html>
