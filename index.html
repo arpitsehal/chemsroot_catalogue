@@ -7,7 +7,7 @@
   <meta name="description" content="Browse the complete Chems Root Pharmaceutical product catalog. Select from tablets, capsules, syrups, injections, topical creams and more." />
   <meta name="theme-color" content="#00A99D" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
-  <link rel="stylesheet" href="index.css?v=5.1" />
+  <link rel="stylesheet" href="index.css?v=5.6" />
 </head>
 <body>
 
@@ -25,28 +25,43 @@
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.500V4.500M7.500 9 12 4.500 16.500 9M4.500 20h15"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4.500 19.500 1-4L16 5a2.100 2.100 0 0 1 3 3L8.500 18.500l-4 1Z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7m-8 0 .8 12.500h9.400L17.500 7M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
   <!-- ====== HEADER ====== -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
-      <div class="logo-area">
-        <img src="assets/logo.jpg" alt="Chems Root Pharmaceutical Logo" />
+      <a class="logo-area" href="#" aria-label="Chems Root Pharmaceutical, home">
+        <img src="assets/logo.jpg" alt="" />
         <div>
           <div class="brand-text">Chems Root</div>
           <div class="brand-sub">Pharmaceutical</div>
         </div>
-      </div>
+      </a>
+
+      <!-- In the header on wide screens, a sidebar on phones and tablets. -->
+      <div class="menu-overlay" id="menu-overlay"></div>
+      <nav class="header-nav" id="header-nav" aria-label="Main">
+        <div class="menu-head">
+          <span>Menu</span>
+          <button class="menu-close" id="menu-close" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+        <a href="#reminder-card">Custom Reminder Card</a>
+        <a href="#certificate">Certificate</a>
+        <button data-feature="visiting-card">Visiting Card</button>
+      </nav>
 
       <div class="search-bar">
         <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
         <input type="search" id="search-input" placeholder="Search by name, composition or specialty" aria-label="Search products" autocomplete="off" />
       </div>
+
+      <button class="menu-open" id="menu-open" aria-label="Open menu" aria-controls="header-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
     </div>
   </header>
 
-  <main class="page">
+  <main class="page" id="catalog-page">
     <!-- ====== QUICK TABS ====== -->
     <div class="tabs-row">
       <div class="view-tabs" id="view-tabs"><!-- Rendered by JS from VIEWS in catalog.js --></div>
@@ -99,6 +114,49 @@
         <div class="active-filters" id="active-filters"></div>
         <div class="product-grid" id="product-grid"><!-- Rendered by JS --></div>
       </section>
+    </div>
+  </main>
+
+  <!-- ====== CUSTOM REMINDER CARD (reminder.js) ====== -->
+  <main class="page tool-page" id="reminder-page" hidden>
+    <a class="tool-back" href="#"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></a>
+    <h1>Custom Reminder Card</h1>
+    <p class="tool-intro">Search a medicine by name to add it, then download the card as an image. Tap any text on the card to change it.</p>
+    <div class="reminder-tools">
+      <div class="search-bar">
+        <span class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+        <input type="text" id="reminder-search" placeholder="Type a medicine name" aria-label="Add a medicine" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="reminder-results" />
+        <div class="reminder-results" id="reminder-results" role="listbox" aria-label="Medicines" hidden></div>
+      </div>
+      <label class="reminder-size">Medicines on card <select id="reminder-size"></select></label>
+      <button class="btn-solid btn-icon" id="reminder-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download image</span></button>
+    </div>
+    <p class="reminder-count" id="reminder-count" aria-live="polite"></p>
+    <div class="reminder-grid" id="reminder-grid"><!-- Rendered by JS --></div>
+  </main>
+
+  <!-- ====== CERTIFICATE (certificate.js) ====== -->
+  <main class="page tool-page" id="certificate-page" hidden>
+    <a class="tool-back" href="#"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>Back to catalogue</span></a>
+    <h1>Certificate</h1>
+    <p class="tool-intro">Make a certificate of appreciation for a doctor and download it as an image.</p>
+    <div class="certificate-layout">
+      <form class="certificate-form" id="certificate-form" autocomplete="off">
+        <div class="input-group">
+          <label for="certificate-company">Company name</label>
+          <select id="certificate-company" required></select>
+        </div>
+        <div class="input-group">
+          <label for="certificate-doctor">Doctor name</label>
+          <input type="text" id="certificate-doctor" placeholder="e.g. Dr. Anjali Sharma" maxlength="60" required />
+        </div>
+        <div class="input-group">
+          <label for="certificate-qualification">Qualification <small>(optional)</small></label>
+          <input type="text" id="certificate-qualification" placeholder="e.g. MBBS, MD" maxlength="80" />
+        </div>
+        <button type="submit" class="btn-solid btn-icon" id="certificate-download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Download certificate</span></button>
+      </form>
+      <canvas class="certificate-canvas" id="certificate-canvas" width="3508" height="2480" role="img" aria-label="Certificate preview"></canvas>
     </div>
   </main>
 
@@ -339,6 +397,6 @@
   <!-- ====== SCRIPTS ====== -->
   <!-- ES modules; Supabase SDK is loaded lazily on demand from within js/. -->
   <script src="js/env.js?v=1.0"></script>
-  <script type="module" src="js/main.js?v=5.0"></script>
+  <script type="module" src="js/main.js?v=5.6"></script>
 </body>
 </html>

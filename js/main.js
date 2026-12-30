@@ -13,6 +13,9 @@ import {
 } from "./catalog.js?v=3.10";
 import { openDetails, closeDetails } from "./details.js?v=1.2";
 import { downloadShownImage } from "./download.js?v=1.0";
+import { initReminderCard } from "./reminder.js?v=1.1";
+import { initCertificate, openCertificate } from "./certificate.js?v=1.2";
+import { initPages } from "./pages.js?v=1.0";
 import { downloadCatalogue, downloadRateCatalogue, downloadImageCatalogue, downloadVisualAidCatalogue } from "./exports.js?v=3.5";
 import {
   renderFormLabels,
@@ -61,6 +64,14 @@ function closeFilters() {
   document.body.classList.remove("filters-shown");
 }
 
+// Phones and tablets: the header options slide in from the right.
+function setMenu(open) {
+  if (document.body.classList.contains("menu-shown") === open) return;
+  document.body.classList.toggle("menu-shown", open);
+  $("#menu-open").setAttribute("aria-expanded", String(open));
+  $(open ? "#menu-close" : "#menu-open").focus();
+}
+
 // Settles once a remembered admin login has been checked.
 let adminReady = Promise.resolve(false);
 
@@ -89,6 +100,9 @@ async function init() {
   renderProducts();
   populateAdminFilters();
   bindEvents();
+  initReminderCard();
+  initCertificate();
+  initPages({ "#certificate": openCertificate });
 
   // Sync from Supabase in the background, then refresh affected views.
   if (useRemote) {
@@ -112,6 +126,15 @@ function bindEvents() {
     const tab = e.target.closest(".view-tab");
     if (tab) showView(tab.dataset.view);
   });
+
+  // ── Header options (features still to be built) ──
+  $("#header-nav").addEventListener("click", (e) => {
+    const option = e.target.closest("[data-feature]");
+    if (option) showToast("info", option.textContent, "Coming soon.");
+    if (e.target.closest("a, button")) setMenu(false);
+  });
+  $("#menu-open").addEventListener("click", () => setMenu(true));
+  $("#menu-overlay").addEventListener("click", () => setMenu(false));
 
   // ── Sidebar filters ──
   $("#filters").addEventListener("change", (e) => {
@@ -384,6 +407,7 @@ function bindEvents() {
     if ($("#delete-confirm-modal")?.classList.contains("open")) closeDeleteModal();
     else if (dom.imageZoomModal.classList.contains("open")) closeZoom();
     else if (detailsModal.classList.contains("open")) closeDetails();
+    else if (document.body.classList.contains("menu-shown")) setMenu(false);
     else if (document.body.classList.contains("filters-shown")) closeFilters();
     else if (dom.adminLoginModal.classList.contains("open")) closeAdminLogin();
     else if (dom.adminPanel.classList.contains("open")) closeAdminPanel();
