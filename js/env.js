@@ -7,7 +7,7 @@
  * Both keys are public browser keys. Never put a secret/service_role key here.
  */
 (function () {
-  const LIVE_HOSTS = ["catalogue.chemsroot.com"];
+  const LIVE_HOSTS = ["catalogue.chemsroot.com", "chemsroot-catalogue.vercel.app"];
   const isLive = LIVE_HOSTS.includes(location.hostname);
 
   window.CR_ENV = isLive
